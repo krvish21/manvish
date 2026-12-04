@@ -850,8 +850,32 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = false;
+    this.userMuted = false;
     this.master = null;
+    this.bgGain = null;
+    this.sfxGain = null;
+    this.noiseBuffer = null;
     this.melodyStep = 0;
+
+    // Looping background Happy Birthday melody (C major music-box + warm bass harmony)
+    this.bgTimer = null;
+    this.bgIndex = 0;
+    this.bgNotes = [
+      // Phrase 1: Happy birthday to you
+      [392.00, 260, 130.81], [392.00, 180, 0], [440.00, 420, 0], [392.00, 420, 0], [523.25, 420, 196.00], [493.88, 860, 196.00],
+      // Phrase 2: Happy birthday to you
+      [392.00, 260, 146.83], [392.00, 180, 0], [440.00, 420, 0], [392.00, 420, 0], [587.33, 420, 196.00], [523.25, 860, 130.81],
+      // Phrase 3: Happy birthday dear Sabaa
+      [392.00, 260, 130.81], [392.00, 180, 0], [783.99, 440, 261.63], [659.25, 440, 0], [523.25, 420, 174.61], [493.88, 420, 0], [440.00, 760, 174.61],
+      // Phrase 4: Happy birthday to you
+      [698.46, 260, 174.61], [698.46, 180, 0], [659.25, 420, 196.00], [523.25, 420, 0], [587.33, 420, 196.00], [523.25, 1350, 130.81]
+    ];
+
+    this.windSource = null;
+    this.windGain = null;
+    this.windFilter = null;
+    this.lastScratchAt = 0;
+    this.lastSealTickAt = 0;
   }
 
   init() {
@@ -859,23 +883,89 @@ class SoundEngine {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     this.ctx = new AudioCtx();
+
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.28;
+    this.master.gain.value = 0.34;
     this.master.connect(this.ctx.destination);
+
+    this.bgGain = this.ctx.createGain();
+    this.bgGain.gain.value = 0.44;
+    this.bgGain.connect(this.master);
+
+    this.sfxGain = this.ctx.createGain();
+    this.sfxGain.gain.value = 0.92;
+    this.sfxGain.connect(this.master);
+
+    // Reusable 1s white noise buffer for air/firework/foil SFX
+    const len = this.ctx.sampleRate;
+    this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = this.noiseBuffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   }
 
-  toggle(forceOn) {
+  toggle(forceOn, byUser = true) {
     this.init();
     if (!this.ctx) return false;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.enabled = typeof forceOn === 'boolean' ? forceOn : !this.enabled;
+    if (byUser) this.userMuted = !this.enabled;
+
     const btn = document.getElementById('audio-toggle');
     if (btn) btn.textContent = this.enabled ? '🔊 Sound' : '🔇 Sound';
-    if (this.enabled) this.playChime(523.25, 0.25);
+
+    if (this.enabled) {
+      this.bgGain.gain.setTargetAtTime(0.44, this.ctx.currentTime, 0.08);
+      this.startBgMusic();
+      if (byUser) this.playChime(523.25, 0.28);
+    } else {
+      this.stopBgMusic();
+      this.stopBlowWind();
+    }
     return this.enabled;
   }
 
-  playTone(freq, duration = 0.45, type = 'sine', gainPeak = 0.22, delay = 0) {
+  ensureStarted() {
+    if (!this.userMuted && !this.enabled) {
+      this.toggle(true, false);
+    } else if (this.ctx && this.ctx.state === 'suspended' && this.enabled) {
+      this.ctx.resume();
+    }
+  }
+
+  startBgMusic() {
+    if (!this.enabled || !this.ctx || this.bgTimer) return;
+    const step = () => {
+      if (!this.enabled || !this.ctx) {
+        this.bgTimer = null;
+        return;
+      }
+      const [freq, ms, bass] = this.bgNotes[this.bgIndex];
+      this.bgIndex = (this.bgIndex + 1) % this.bgNotes.length;
+
+      const dur = Math.max(0.32, (ms / 1000) * 1.45);
+      // Warm celesta/music-box melody note
+      this.playTone(freq, dur, 'sine', 0.14, 0, this.bgGain);
+      this.playTone(freq * 2, dur * 0.55, 'triangle', 0.035, 0.01, this.bgGain);
+      // Soft low harmony warmth on phrase beats
+      if (bass > 0) {
+        this.playTone(bass, Math.max(0.7, dur * 1.6), 'sine', 0.085, 0, this.bgGain);
+      }
+      this.bgTimer = setTimeout(step, ms);
+    };
+    step();
+  }
+
+  stopBgMusic() {
+    if (this.bgTimer) {
+      clearTimeout(this.bgTimer);
+      this.bgTimer = null;
+    }
+    if (this.ctx && this.bgGain) {
+      this.bgGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  playTone(freq, duration = 0.45, type = 'sine', gainPeak = 0.22, delay = 0, dest = null) {
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
@@ -886,9 +976,46 @@ class SoundEngine {
     g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(g);
-    g.connect(this.master);
+    g.connect(dest || this.sfxGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
+  }
+
+  playSweep(fStart, fEnd, duration = 0.22, type = 'sine', gainPeak = 0.16, delay = 0) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(fStart, now);
+    osc.frequency.exponentialRampToValueAtTime(fEnd, now + duration);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playNoiseBurst(filterFreq = 1200, q = 1.5, duration = 0.22, gainPeak = 0.12, delay = 0) {
+    if (!this.enabled || !this.ctx || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreq, now);
+    filter.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+    src.start(now);
+    src.stop(now + duration + 0.02);
   }
 
   playChime(freq = 659.25, duration = 0.55) {
@@ -896,21 +1023,136 @@ class SoundEngine {
     this.playTone(freq * 2, duration * 0.65, 'triangle', 0.07, 0.01);
   }
 
-  playUnsealChord() {
-    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
-    notes.forEach((f, i) => this.playTone(f, 0.9, 'sine', 0.16, i * 0.07));
+  playTransitionChime(actIdx) {
+    const chords = [
+      [392.0, 493.88, 587.33],
+      [440.0, 554.37, 659.25],
+      [523.25, 659.25, 783.99],
+      [493.88, 659.25, 783.99],
+      [523.25, 659.25, 1046.5]
+    ];
+    const ch = chords[actIdx] || chords[0];
+    ch.forEach((f, i) => this.playTone(f, 0.65, 'sine', 0.12, i * 0.06));
   }
 
-  playHappyBirthdayMotif() {
-    // Gentle music-box phrase: "Happy Birthday to You" in G major
-    const seq = [
-      [392.0, 0.00], [392.0, 0.22], [440.0, 0.42], [392.0, 0.72], [523.25, 1.02], [493.88, 1.36],
-      [392.0, 1.85], [392.0, 2.07], [440.0, 2.27], [392.0, 2.57], [587.33, 2.87], [523.25, 3.22]
-    ];
-    seq.forEach(([f, d]) => {
-      this.playTone(f, 0.55, 'sine', 0.17, d);
-      this.playTone(f * 2, 0.35, 'triangle', 0.05, d);
+  // Act 0 SFX
+  playSealTick(progress) {
+    const now = performance.now();
+    if (now - this.lastSealTickAt < 115) return;
+    this.lastSealTickAt = now;
+    this.playTone(680 + progress * 640, 0.14, 'sine', 0.08, 0);
+  }
+
+  playUnsealChord() {
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((f, i) => this.playTone(f, 0.95, 'sine', 0.17, i * 0.07));
+    this.playNoiseBurst(1800, 1.2, 0.35, 0.08, 0.04);
+  }
+
+  // Act 1 SFX (Cake, Candles & Breath)
+  playCandleLight(idx = 0) {
+    this.playSweep(520 + idx * 60, 1280 + idx * 90, 0.16, 'sine', 0.15);
+    this.playTone(1046.5 + idx * 110, 0.35, 'triangle', 0.07, 0.04);
+  }
+
+  playAirPuff() {
+    this.playNoiseBurst(900, 1.8, 0.18, 0.14, 0);
+  }
+
+  startBlowWind() {
+    if (!this.enabled || !this.ctx || !this.noiseBuffer || this.windSource) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 650;
+    filter.Q.value = 1.6;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.001;
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(this.sfxGain);
+    src.start();
+    this.windSource = src;
+    this.windFilter = filter;
+    this.windGain = g;
+  }
+
+  updateBlowWind(strength) {
+    if (!this.windGain || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.windGain.gain.setTargetAtTime(0.02 + strength * 0.16, now, 0.04);
+    this.windFilter.frequency.setTargetAtTime(550 + strength * 950, now, 0.05);
+  }
+
+  stopBlowWind() {
+    if (!this.windSource) return;
+    try {
+      this.windSource.stop();
+    } catch {}
+    this.windSource = null;
+    this.windGain = null;
+    this.windFilter = null;
+  }
+
+  playWishGranted() {
+    this.stopBlowWind();
+    this.playNoiseBurst(750, 1.1, 0.32, 0.16, 0);
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+    notes.forEach((f, i) => this.playTone(f, 0.75, 'sine', 0.14, 0.08 + i * 0.06));
+  }
+
+  playRelightAll() {
+    [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.playTone(f, 0.42, 'sine', 0.13, i * 0.06);
     });
+  }
+
+  // Act 2 SFX (Constellation Stars)
+  playStarNote(idx = 0) {
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    const f = scale[idx % scale.length];
+    this.playTone(f, 0.55, 'sine', 0.16, 0);
+    this.playTone(f * 2, 0.35, 'triangle', 0.05, 0.02);
+  }
+
+  playStarWhisper(idx = 0) {
+    const scale = [659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5, 1567.98];
+    const f = scale[idx % scale.length];
+    this.playTone(f, 0.65, 'sine', 0.16, 0);
+    this.playTone(f * 1.5, 0.5, 'sine', 0.09, 0.06);
+  }
+
+  // Act 3 SFX (Foil Scratch, Diamond Ring & Heartbeat)
+  playScratchGrain() {
+    const now = performance.now();
+    if (now - this.lastScratchAt < 75) return;
+    this.lastScratchAt = now;
+    this.playNoiseBurst(2600 + Math.random() * 1400, 2.5, 0.08, 0.06, 0);
+    if (Math.random() > 0.55) {
+      this.playTone(1318.5 + Math.random() * 440, 0.16, 'sine', 0.05, 0);
+    }
+  }
+
+  playDiamondPing() {
+    this.playTone(1567.98, 0.65, 'sine', 0.14, 0);
+    this.playTone(2349.32, 0.45, 'triangle', 0.06, 0.015);
+  }
+
+  playHeartbeat() {
+    this.ensureStarted();
+    if (!this.enabled || !this.ctx) return;
+    // Gentle lub-dub pulse
+    this.playTone(68, 0.18, 'sine', 0.38, 0.0);
+    this.playTone(58, 0.24, 'sine', 0.30, 0.18);
+    this.playTone(523.25, 0.5, 'sine', 0.10, 0.18);
+  }
+
+  // Act 4 SFX (Fireworks)
+  playRocketLaunch() {
+    this.playSweep(260, 880, 0.16, 'sine', 0.08, 0);
+    this.playNoiseBurst(1600, 1.8, 0.16, 0.05, 0);
   }
 
   playFireworkBurst() {
@@ -918,9 +1160,10 @@ class SoundEngine {
     const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     const base = scale[this.melodyStep % scale.length];
     this.melodyStep++;
-    this.playTone(base, 0.5, 'sine', 0.14, 0);
+    this.playTone(base, 0.55, 'sine', 0.15, 0);
     this.playTone(base * 1.5, 0.45, 'triangle', 0.08, 0.05);
-    this.playTone(110, 0.16, 'sine', 0.15, 0);
+    this.playTone(108, 0.18, 'sine', 0.16, 0);
+    this.playNoiseBurst(2200, 0.9, 0.28, 0.09, 0.02);
   }
 
   playSparkle() {
@@ -928,20 +1171,25 @@ class SoundEngine {
     const f = notes[Math.floor(Math.random() * notes.length)];
     this.playChime(f, 0.35);
   }
-
-  playHeartbeat() {
-    this.init();
-    if (!this.ctx) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    if (!this.enabled) return;
-    // Gentle lub-dub pulse
-    this.playTone(68, 0.16, 'sine', 0.35, 0.0);
-    this.playTone(58, 0.22, 'sine', 0.28, 0.18);
-    this.playTone(523.25, 0.45, 'sine', 0.09, 0.18);
-  }
 }
 
 const sound = new SoundEngine();
+
+// Auto-start the gentle Happy Birthday background tune on first touch anywhere
+document.addEventListener('pointerdown', () => {
+  sound.ensureStarted();
+}, { once: true, passive: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    sound.stopBgMusic();
+    sound.stopBlowWind();
+  } else if (sound.enabled) {
+    if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+    sound.bgGain?.gain.setTargetAtTime(0.44, sound.ctx.currentTime, 0.08);
+    sound.startBgMusic();
+  }
+});
 
 /* ==========================================================================
    CUSTOM GLSL SHADERS (OpenGL ES / WebGL ShaderMaterial)
@@ -2073,7 +2321,9 @@ function getPortraitFitZ(baseZ) {
 const lookTarget = new THREE.Vector3(0, -0.25, 0);
 
 function goToAct(idx) {
+  const changed = idx !== currentAct;
   currentAct = Math.max(0, Math.min(4, idx));
+  if (changed) sound.playTransitionChime(currentAct);
   document.querySelectorAll('.act').forEach((el, i) => {
     el.classList.toggle('active', i === currentAct);
   });
@@ -2125,13 +2375,12 @@ function goToAct(idx) {
 
 document.querySelectorAll('.step-dot').forEach((dot) => {
   dot.addEventListener('click', () => {
-    sound.playSparkle();
     goToAct(Number(dot.dataset.act));
   });
 });
 
 document.getElementById('audio-toggle').addEventListener('click', () => {
-  sound.toggle();
+  sound.toggle(undefined, true);
 });
 
 /* ==========================================================================
@@ -2152,12 +2401,11 @@ function triggerUnseal() {
   sealRing.style.strokeDashoffset = '0';
   sealHint.textContent = '✨ Unsealed for Sabaa!';
 
-  if (!sound.enabled) sound.toggle(true);
+  sound.ensureStarted();
   sound.playUnsealChord();
 
   // Open flap animation + celebration burst
   spawnFirework(0, 0.35, 0.3, true);
-  setTimeout(() => sound.playHappyBirthdayMotif(), 400);
   setTimeout(() => {
     goToAct(1);
     unsealed = false;
@@ -2171,6 +2419,7 @@ function triggerUnseal() {
 function startSealHold(e) {
   e.preventDefault();
   if (unsealed) return;
+  sound.ensureStarted();
   sealBtn.classList.add('charging');
   const start = performance.now();
   clearInterval(sealHoldTimer);
@@ -2179,6 +2428,7 @@ function startSealHold(e) {
     sealProgress = Math.min(1, dt / 750);
     sealRing.style.strokeDashoffset = String(295 * (1 - sealProgress));
     sealUniforms.uCharge.value = sealProgress;
+    sound.playSealTick(sealProgress);
     if (sealProgress >= 1) triggerUnseal();
   }, 16);
 }
@@ -2234,6 +2484,7 @@ function extinguishAllCandles() {
   });
   wishMade = true;
   blowStrength = 0;
+  sound.playWishGranted();
   blowBarWrap.classList.remove('show');
   blowBarFill.style.width = '0%';
   refreshCakeUI();
@@ -2248,11 +2499,13 @@ let blowProgress = 0;
 function startHoldBlow(e) {
   e.preventDefault();
   if (!candles.some((c) => c.lit)) return;
+  sound.startBlowWind();
   blowBarWrap.classList.add('show');
   clearInterval(blowTimer);
   blowTimer = setInterval(() => {
     blowProgress = Math.min(1, blowProgress + 0.028);
     blowStrength = blowProgress;
+    sound.updateBlowWind(blowProgress);
     blowBarFill.style.width = `${Math.round(blowProgress * 100)}%`;
     if (blowProgress >= 1) {
       clearInterval(blowTimer);
@@ -2264,6 +2517,7 @@ function startHoldBlow(e) {
 
 function stopHoldBlow() {
   clearInterval(blowTimer);
+  sound.stopBlowWind();
   blowProgress = 0;
   blowStrength = 0;
   blowBarFill.style.width = '0%';
@@ -2279,19 +2533,13 @@ relightBtn.addEventListener('click', () => {
     c.lit = true;
     c.targetLit = 1.0;
   });
-  sound.playSparkle();
+  sound.playRelightAll();
   micBlowBtn.style.display = 'inline-flex';
   refreshCakeUI();
 });
 
-toAct2Btn.addEventListener('click', () => {
-  sound.playSparkle();
-  goToAct(2);
-});
-document.getElementById('skip-to-2').addEventListener('click', () => {
-  sound.playSparkle();
-  goToAct(2);
-});
+toAct2Btn.addEventListener('click', () => goToAct(2));
+document.getElementById('skip-to-2').addEventListener('click', () => goToAct(2));
 
 // Optional Microphone Breath Detector
 let micStream = null;
@@ -2415,16 +2663,13 @@ function updateMemoryCard() {
 
 function stepMemory(dir) {
   memIdx = (memIdx + dir + MEMORIES.length) % MEMORIES.length;
-  sound.playSparkle();
+  sound.playStarNote(memIdx);
   updateMemoryCard();
 }
 
 document.getElementById('prev-mem').addEventListener('click', () => stepMemory(-1));
 document.getElementById('next-mem').addEventListener('click', () => stepMemory(1));
-document.getElementById('to-act-3').addEventListener('click', () => {
-  sound.playSparkle();
-  goToAct(3);
-});
+document.getElementById('to-act-3').addEventListener('click', () => goToAct(3));
 
 // Swipe gesture on memory deck
 const memoryDeck = document.getElementById('memory-deck');
@@ -2485,9 +2730,9 @@ function initScratchCanvas() {
     ctx.beginPath();
     ctx.arc(x, y, 20, 0, Math.PI * 2);
     ctx.fill();
+    sound.playScratchGrain();
     strokes++;
     if (strokes % 10 === 0) {
-      sound.playSparkle();
       // Sample cleared pixels
       const px = ctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
       let cleared = 0;
@@ -2529,10 +2774,7 @@ document.getElementById('heartbeat-btn').addEventListener('click', () => {
 
 document.getElementById('reveal-scratch-btn').addEventListener('click', finishScratch);
 document.getElementById('back-to-2').addEventListener('click', () => goToAct(2));
-document.getElementById('to-act-4').addEventListener('click', () => {
-  sound.playSparkle();
-  goToAct(4);
-});
+document.getElementById('to-act-4').addEventListener('click', () => goToAct(4));
 
 /* ==========================================================================
    ACT 4 INTERACTION: GRAND FINALE & REPLAY
@@ -2547,15 +2789,14 @@ document.getElementById('grand-finale-btn').addEventListener('click', () => {
     [0, 1.45, -0.6, false]
   ];
   spots.forEach(([x, y, z, h], idx) => {
-    setTimeout(() => spawnFirework(x, y, z, h), idx * 240);
+    setTimeout(() => {
+      sound.playRocketLaunch();
+      setTimeout(() => spawnFirework(x, y, z, h), 140);
+    }, idx * 240);
   });
-  sound.playHappyBirthdayMotif();
 });
 
-document.getElementById('replay-btn').addEventListener('click', () => {
-  sound.playSparkle();
-  goToAct(0);
-});
+document.getElementById('replay-btn').addEventListener('click', () => goToAct(0));
 
 /* ==========================================================================
    TOAST MICRO-NOTES + UNIFIED 3D POINTER / RAYCAST INTERACTION
@@ -2620,7 +2861,11 @@ canvas.addEventListener('pointerup', (e) => {
       const c = candles[idx];
       c.lit = !c.lit;
       c.targetLit = c.lit ? 1.0 : 0.0;
-      sound.playSparkle();
+      if (c.lit) {
+        sound.playCandleLight(idx);
+      } else {
+        sound.playAirPuff();
+      }
       refreshCakeUI();
       if (c.lit) showToast('🕯️ Candle Lit!', e.clientX, e.clientY);
       return;
@@ -2634,8 +2879,19 @@ canvas.addEventListener('pointerup', (e) => {
       const idx = hits[0].object.userData.starIndex;
       memIdx = idx;
       updateMemoryCard();
-      sound.playSparkle();
+      sound.playStarWhisper(idx);
       showToast(SKY_WHISPERS[idx], e.clientX, e.clientY);
+      return;
+    }
+  }
+
+  // Act 3: Tap promise rings or diamond for a crystalline chime + sparkle toast
+  if (currentAct === 3) {
+    const hits = raycaster.intersectObjects([ring1, ring2, diamond], false);
+    if (hits.length > 0) {
+      sound.playDiamondPing();
+      ringBeatBoost = 0.7;
+      showToast('💍 Forever & Always', e.clientX, e.clientY);
       return;
     }
   }
@@ -2645,7 +2901,10 @@ canvas.addEventListener('pointerup', (e) => {
     const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     const hitPt = new THREE.Vector3();
     raycaster.ray.intersectPlane(plane, hitPt);
-    spawnFirework(hitPt.x, Math.max(-0.4, hitPt.y), hitPt.z - 0.3, Math.random() > 0.45);
+    sound.playRocketLaunch();
+    setTimeout(() => {
+      spawnFirework(hitPt.x, Math.max(-0.4, hitPt.y), hitPt.z - 0.3, Math.random() > 0.45);
+    }, 120);
   }
 });
 
