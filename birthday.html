@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0610">
+<title>Happy Birthday, Sabaa ✨💍</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0611;
+  --glass: rgba(24, 12, 28, 0.62);
+  --glass-strong: rgba(22, 10, 26, 0.84);
+  --border: rgba(255, 210, 224, 0.2);
+  --border-gold: rgba(244, 198, 130, 0.42);
+  --ink: #fff6f8;
+  --muted: #d6bac6;
+  --rose: #ff5c8a;
+  --rose-deep: #d92b64;
+  --gold: #f5c97b;
+  --gold-soft: #ffe6b3;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+#gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+  z-index: 1;
+}
+
+/* Floating micro-notes layer */
+#toast-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+
+.sky-note {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(28, 14, 34, 0.85);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-soft);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 201, 123, 0.25);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: floatUpFade 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.85); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -115%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(0.95); }
+}
+
+/* Top HUD */
+.top-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+  pointer-events: none;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.hud-pill:active {
+  transform: scale(0.94);
+}
+
+.hud-dots {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
+}
+
+.step-dot.active {
+  width: 22px;
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  box-shadow: 0 0 10px rgba(255, 92, 138, 0.6);
+}
+
+.step-dot.visited {
+  background: rgba(245, 201, 123, 0.6);
+}
+
+/* Acts Container */
+.ui-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.act {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(max(12px, env(safe-area-inset-top)) + 48px) 16px max(18px, env(safe-area-inset-bottom));
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.act.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.act-header {
+  text-align: center;
+  pointer-events: none;
+  margin-top: 2px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 92, 138, 0.14);
+  border: 1px solid rgba(255, 160, 190, 0.28);
+  color: var(--gold-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.act-title {
+  margin: 8px 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+}
+
+.act-title .script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 1.32em;
+  color: var(--gold);
+  display: inline-block;
+}
+
+.act-sub {
+  margin: 0 auto;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.act-bottom {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.act.active .interactive {
+  pointer-events: auto;
+}
+
+/* Primary & Secondary Buttons */
+.btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 13px 22px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #ff5c8a 0%, #d92b64 55%, #f59e0b 120%);
+  box-shadow: 0 10px 28px rgba(255, 70, 125, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.btn-gold {
+  color: #2b1407;
+  background: linear-gradient(135deg, #ffe7b3 0%, #f4be66 55%, #e2963b 100%);
+  box-shadow: 0 10px 28px rgba(244, 190, 102, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.btn-glass {
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.btn-sm {
+  padding: 10px 16px;
+  font-size: 13px;
+}
+
+/* Act 0: Hold to Unseal Ring */
+.seal-cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hold-btn {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 110, 150, 0.35), rgba(45, 12, 28, 0.82));
+  color: var(--gold-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  box-shadow: 0 0 36px rgba(255, 92, 138, 0.35), inset 0 0 20px rgba(245, 201, 123, 0.2);
+  touch-action: none;
+}
+
+.hold-btn svg {
+  position: absolute;
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.hold-ring-bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 3.5;
+}
+
+.hold-ring-fill {
+  fill: none;
+  stroke: url(#goldGrad);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 295;
+  stroke-dashoffset: 295;
+  transition: stroke-dashoffset 0.05s linear;
+}
+
+.hold-btn.charging {
+  transform: scale(0.95);
+  box-shadow: 0 0 50px rgba(245, 201, 123, 0.55);
+}
+
+.hint-chip {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Act 1: Cake HUD */
+.cake-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border-gold);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.blow-bar-wrap {
+  width: 100%;
+  max-width: 280px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: none;
+}
+
+.blow-bar-wrap.show {
+  display: block;
+}
+
+.blow-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #93c5fd, #fde68a, #ff5c8a);
+  transition: width 0.08s linear;
+}
+
+/* Act 2: Swipeable Constellation Cards */
+.card-deck-wrap {
+  width: 100%;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.memory-card {
+  background: var(--glass-strong);
+  border: 1px solid var(--border-gold);
+  border-radius: 24px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.memory-card::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 110, 155, 0.16), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(245, 201, 123, 0.12), transparent 45%);
+  pointer-events: none;
+}
+
+.memory-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.memory-num {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.memory-emoji {
+  font-size: 22px;
+}
+
+.memory-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: #fff;
+  position: relative;
+}
+
+.memory-body {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #f3dde5;
+  margin: 0;
+  position: relative;
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Act 3: Letter + Scratch-off Foil */
+.letter-sheet {
+  width: 100%;
+  background: linear-gradient(165deg, rgba(35, 16, 36, 0.88), rgba(18, 8, 22, 0.92));
+  border: 1px solid var(--border-gold);
+  border-radius: 24px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 210, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  max-height: min(56dvh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.letter-salutation {
+  font-family: var(--font-script);
+  font-size: 30px;
+  color: var(--gold);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.letter-p {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.62;
+  color: #faeaf0;
+  margin: 0 0 10px;
+}
+
+.scratch-box {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 16px;
+  border: 1px dashed rgba(245, 201, 123, 0.55);
+  background: rgba(255, 92, 138, 0.12);
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 14px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.scratch-secret {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--gold-soft);
+}
+
+#scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity 0.6s ease;
+}
+
+#scratch-canvas.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.mini-link {
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+/* Act 4: Fireworks Finale */
+.finale-badge {
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border-gold);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+  font-size: 13px;
+  color: #fceaf0;
+}
+
+.finale-badge strong {
+  color: var(--gold-soft);
+}
+
+/* Fallback / Loading Screen */
+#boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(circle at 50% 40%, #241029, #0a050e);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: opacity 0.6s ease;
+}
+
+#boot-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-heart {
+  font-size: 38px;
+  animation: pulseHeart 1.3s ease-in-out infinite;
+}
+
+@keyframes pulseHeart {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+.boot-text {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--gold-soft);
+  letter-spacing: 0.4px;
+}
+
+/* Small height phone tweaks */
+@media (max-height: 700px) {
+  .act-title { font-size: 22px; }
+  .act-sub { font-size: 12px; }
+  .memory-card { padding: 14px 15px; }
+  .memory-title { font-size: 18px; }
+  .memory-body { font-size: 12.5px; }
+  .letter-sheet { max-height: 48dvh; padding: 14px; }
+  .hold-btn { width: 82px; height: 82px; }
+}
+</style>
+</head>
+<body>
+
+<div id="boot-overlay">
+  <div class="boot-heart">✨💍✨</div>
+  <div class="boot-text" id="boot-msg">Preparing Sabaa’s Sky…</div>
+</div>
+
+<canvas id="gl-canvas"></canvas>
+<div id="toast-layer"></div>
+
+<!-- Top Navigation HUD -->
+<header class="top-hud">
+  <a href="./index.html" class="hud-pill">← Manvish</a>
+  <div class="hud-dots" aria-label="Card Chapters">
+    <button class="step-dot active" data-act="0" title="Cover"></button>
+    <button class="step-dot" data-act="1" title="Birthday Cake"></button>
+    <button class="step-dot" data-act="2" title="Constellation"></button>
+    <button class="step-dot" data-act="3" title="Love Letter"></button>
+    <button class="step-dot" data-act="4" title="Fireworks"></button>
+  </div>
+  <button class="hud-pill" id="audio-toggle" type="button" aria-label="Toggle Sound">🔇 Sound</button>
+</header>
+
+<main class="ui-stage">
+  <!-- ACT 0: COVER & WAX SEAL -->
+  <section class="act active" id="act-0">
+    <div class="act-header">
+      <div class="eyebrow">✦ For My To-Be-Wife ✦</div>
+      <h1 class="act-title">Happy Birthday, <span class="script">Sabaa</span></h1>
+      <p class="act-sub">Drag to tilt the velvet keepsake in starlight. Press &amp; hold the wax seal to open your birthday universe.</p>
+    </div>
+
+    <div class="act-bottom">
+      <div class="seal-cta interactive">
+        <button class="hold-btn" id="seal-btn" type="button" aria-label="Press and hold to break wax seal">
+          <svg viewBox="0 0 104 104">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe7b3"/>
+                <stop offset="50%" stop-color="#ff5c8a"/>
+                <stop offset="100%" stop-color="#f5c97b"/>
+              </linearGradient>
+            </defs>
+            <circle class="hold-ring-bg" cx="52" cy="52" r="47"/>
+            <circle class="hold-ring-fill" id="seal-ring" cx="52" cy="52" r="47"/>
+          </svg>
+          <span style="font-size:20px;line-height:1;">💌</span>
+          <span>UNSEAL</span>
+        </button>
+        <div class="hint-chip" id="seal-hint">Hold or tap the seal · From Vishu 💕</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1: INTERACTIVE 3D CAKE & CANDLES -->
+  <section class="act" id="act-1">
+    <div class="act-header">
+      <div class="eyebrow">🎂 Act I · Make a Wish</div>
+      <h1 class="act-title">Light &amp; Blow the <span class="script">Candles</span></h1>
+      <p class="act-sub">Spin the cake with your finger. Tap any candle to light it, then blow out your wish!</p>
+    </div>
+
+    <div class="act-bottom">
+      <div class="cake-status interactive" id="cake-status">🕯️ 5 of 5 candles glowing</div>
+      <div class="blow-bar-wrap" id="blow-bar-wrap">
+        <div class="blow-bar-fill" id="blow-bar-fill"></div>
+      </div>
+      <div class="btn-row interactive" id="cake-controls">
+        <button class="btn btn-gold" id="blow-hold-btn" type="button">🌬️ Hold to Blow a Wish</button>
+        <button class="btn btn-glass btn-sm" id="mic-blow-btn" type="button">🎤 Use Mic</button>
+        <button class="btn btn-glass btn-sm" id="relight-btn" type="button" style="display:none;">🔥 Relight</button>
+        <button class="btn btn-primary" id="to-act-2" type="button" style="display:none;">Enter Constellation →</button>
+      </div>
+      <div class="btn-row interactive" id="cake-skip-row">
+        <button class="mini-link" id="skip-to-2" type="button">Skip to Constellation →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 2: CONSTELLATION OF US -->
+  <section class="act" id="act-2">
+    <div class="act-header">
+      <div class="eyebrow">✨ Act II · 7 Stars for Sabaa</div>
+      <h1 class="act-title">Our <span class="script">Constellation</span></h1>
+      <p class="act-sub">Tap glowing stars in the sky for hidden notes, and swipe through the 7 reasons you are my whole world.</p>
+    </div>
+
+    <div class="act-bottom">
+      <div class="card-deck-wrap interactive" id="memory-deck">
+        <div class="memory-card" id="memory-card">
+          <div class="memory-top">
+            <span class="memory-num" id="mem-num">STAR 1 OF 7</span>
+            <span class="memory-emoji" id="mem-emoji">🌅</span>
+          </div>
+          <h2 class="memory-title" id="mem-title">Your Smile, My Sunrise</h2>
+          <p class="memory-body" id="mem-body"></p>
+        </div>
+        <div class="deck-controls">
+          <button class="btn btn-glass btn-sm" id="prev-mem" type="button">← Prev</button>
+          <button class="btn btn-primary btn-sm" id="to-act-3" type="button">Read Your Letter 💌 →</button>
+          <button class="btn btn-glass btn-sm" id="next-mem" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 3: LOVE LETTER & PROMISE RING + SCRATCH FOIL -->
+  <section class="act" id="act-3">
+    <div class="act-header">
+      <div class="eyebrow">💍 Act III · From Vishu</div>
+      <h1 class="act-title">A Promise <span class="script">Forever</span></h1>
+      <p class="act-sub">Drag above to turn the twin promise rings, then rub the gold foil below.</p>
+    </div>
+
+    <div class="act-bottom">
+      <div class="letter-sheet interactive">
+        <div class="letter-salutation">My dearest Sabaa,</div>
+        <p class="letter-p">
+          Happy Birthday to the woman who turned an ordinary moment into the beginning of my forever. Every day since we found each other has been warmer, brighter, and fuller simply because you are in it.
+        </p>
+        <p class="letter-p">
+          Today I celebrate your laugh, your gentle heart, your brilliance, and the quiet magic of knowing that the best birthdays of our lives are still ahead of us — side by side, hand in hand, as husband and wife.
+        </p>
+        <div class="scratch-box">
+          <div class="scratch-secret">
+            “Next birthday, I won’t just call you my to-be-wife — I’ll wake up beside my wife. I love you endlessly, Sabaa.” 💍 — Vishu
+          </div>
+          <canvas id="scratch-canvas"></canvas>
+        </div>
+        <div class="scratch-hint-row">
+          <span id="scratch-status">✨ Rub the gold heart foil to reveal secret note</span>
+          <button class="mini-link" id="reveal-scratch-btn" type="button">Tap to reveal</button>
+        </div>
+      </div>
+
+      <div class="btn-row interactive">
+        <button class="btn btn-glass btn-sm" id="back-to-2" type="button">← Stars</button>
+        <button class="btn btn-gold" id="to-act-4" type="button">Light Up the Sky 🎆 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 4: INTERACTIVE FIREWORKS FINALE -->
+  <section class="act" id="act-4">
+    <div class="act-header">
+      <div class="eyebrow">🎆 Act IV · Celebrate Sabaa</div>
+      <h1 class="act-title">The Sky Says <span class="script">Happy Birthday</span></h1>
+      <p class="act-sub">Tap anywhere in the night sky to launch heart &amp; gold-dust fireworks for Sabaa!</p>
+    </div>
+
+    <div class="act-bottom">
+      <div class="finale-badge interactive">
+        ✨ <strong>Tap anywhere</strong> above to launch fireworks · <strong>Drag</strong> to orbit <strong>SABAA ♥</strong>
+      </div>
+      <div class="btn-row interactive">
+        <button class="btn btn-primary" id="grand-finale-btn" type="button">🎆 Grand Finale Salvo</button>
+        <button class="btn btn-glass btn-sm" id="replay-btn" type="button">↺ Replay Card</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+/* ==========================================================================
+   THREE.JS LOADER WITH FALLBACK
+   ========================================================================== */
+async function loadThree() {
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+    'https://unpkg.com/three@0.170.0/build/three.module.js'
+  ];
+  for (const url of urls) {
+    try {
+      return await import(url);
+    } catch (err) {
+      console.warn('Three.js load failed from', url, err);
+    }
+  }
+  throw new Error('Could not load Three.js');
+}
+
+const THREE = await loadThree().catch((err) => {
+  const msg = document.getElementById('boot-msg');
+  if (msg) msg.textContent = 'Please check your internet connection to load the 3D birthday sky.';
+  throw err;
+});
+
+/* ==========================================================================
+   WEB AUDIO API SYNTHESIZED MUSIC-BOX & CHIME ENGINE
+   ========================================================================== */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = false;
+    this.master = null;
+    this.melodyStep = 0;
+  }
+
+  init() {
+    if (this.ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.28;
+    this.master.connect(this.ctx.destination);
+  }
+
+  toggle(forceOn) {
+    this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.enabled = typeof forceOn === 'boolean' ? forceOn : !this.enabled;
+    const btn = document.getElementById('audio-toggle');
+    if (btn) btn.textContent = this.enabled ? '🔊 Sound' : '🔇 Sound';
+    if (this.enabled) this.playChime(523.25, 0.25);
+    return this.enabled;
+  }
+
+  playTone(freq, duration = 0.45, type = 'sine', gainPeak = 0.22, delay = 0) {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playChime(freq = 659.25, duration = 0.55) {
+    this.playTone(freq, duration, 'sine', 0.2, 0);
+    this.playTone(freq * 2, duration * 0.65, 'triangle', 0.07, 0.01);
+  }
+
+  playUnsealChord() {
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((f, i) => this.playTone(f, 0.9, 'sine', 0.16, i * 0.07));
+  }
+
+  playHappyBirthdayMotif() {
+    // Gentle music-box phrase: "Happy Birthday to You" in G major
+    const seq = [
+      [392.0, 0.00], [392.0, 0.22], [440.0, 0.42], [392.0, 0.72], [523.25, 1.02], [493.88, 1.36],
+      [392.0, 1.85], [392.0, 2.07], [440.0, 2.27], [392.0, 2.57], [587.33, 2.87], [523.25, 3.22]
+    ];
+    seq.forEach(([f, d]) => {
+      this.playTone(f, 0.55, 'sine', 0.17, d);
+      this.playTone(f * 2, 0.35, 'triangle', 0.05, d);
+    });
+  }
+
+  playFireworkBurst() {
+    if (!this.enabled || !this.ctx) return;
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const base = scale[this.melodyStep % scale.length];
+    this.melodyStep++;
+    this.playTone(base, 0.5, 'sine', 0.14, 0);
+    this.playTone(base * 1.5, 0.45, 'triangle', 0.08, 0.05);
+    this.playTone(110, 0.16, 'sine', 0.15, 0);
+  }
+
+  playSparkle() {
+    const notes = [880, 1046.5, 1174.66, 1318.5];
+    const f = notes[Math.floor(Math.random() * notes.length)];
+    this.playChime(f, 0.35);
+  }
+}
+
+const sound = new SoundEngine();
+
+/* ==========================================================================
+   CUSTOM GLSL SHADERS (OpenGL ES / WebGL ShaderMaterial)
+   ========================================================================== */
+
+// 1. Living Velvet Nebula & Starfield Backdrop Shader
+const NEBULA_VERT = /* glsl */`
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.9999, 1.0);
+}
+`;
+
+const NEBULA_FRAG = /* glsl */`
+precision highp float;
+varying vec2 vUv;
+
+uniform float uTime;
+uniform vec2 uResolution;
+uniform vec2 uPointer;
+uniform vec3 uColorA;
+uniform vec3 uColorB;
+uniform vec3 uColorC;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = rot * p * 2.02;
+    a *= 0.5;
+  }
+  return v;
+}
+
+float starLayer(vec2 uv, float scale, float seedOffset) {
+  vec2 gv = fract(uv * scale) - 0.5;
+  vec2 id = floor(uv * scale);
+  float rnd = hash21(id + seedOffset);
+  if (rnd < 0.72) return 0.0;
+  vec2 offset = vec2(hash21(id + 12.7), hash21(id + 49.3)) - 0.5;
+  vec2 p = gv - offset * 0.65;
+  float d = length(p);
+  float twinkle = 0.62 + 0.38 * sin(uTime * (1.8 + rnd * 3.0) + rnd * 6.2831);
+  float core = smoothstep(0.085, 0.005, d);
+  float rays = max(0.0, 1.0 - abs(p.x) * 28.0) * max(0.0, 1.0 - abs(p.y) * 5.0)
+             + max(0.0, 1.0 - abs(p.y) * 28.0) * max(0.0, 1.0 - abs(p.x) * 5.0);
+  return (core + rays * 0.35 * step(0.92, rnd)) * twinkle;
+}
+
+void main() {
+  vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+  vec2 uv = (vUv - 0.5) * aspect;
+  vec2 parallax = uPointer * 0.14;
+
+  // Domain-warped cosmic silk nebula
+  vec2 q = vec2(
+    fbm(uv * 1.8 + parallax * 0.5 + vec2(uTime * 0.025, -uTime * 0.018)),
+    fbm(uv * 1.8 + vec2(5.2, 1.3) - uTime * 0.02)
+  );
+  float n = fbm(uv * 2.1 + q * 1.35 + parallax);
+
+  vec3 col = mix(uColorA, uColorB, smoothstep(0.18, 0.75, n));
+  col = mix(col, uColorC, smoothstep(0.45, 0.92, q.x * n * 1.45));
+
+  // Subtle aurora ribbon across upper third
+  float ribbon = exp(-pow((uv.y - 0.18 - sin(uv.x * 2.6 + uTime * 0.25) * 0.11), 2.0) * 14.0);
+  col += uColorC * ribbon * 0.22;
+
+  // Multi-depth starfield
+  float s1 = starLayer(uv + parallax * 0.3, 14.0, 1.0);
+  float s2 = starLayer(uv + parallax * 0.6, 26.0, 9.4);
+  float s3 = starLayer(uv + parallax * 0.9, 44.0, 21.7);
+  vec3 starCol = mix(vec3(1.0, 0.94, 0.96), vec3(1.0, 0.84, 0.62), hash21(floor(uv * 18.0)));
+  col += starCol * (s1 * 0.95 + s2 * 0.65 + s3 * 0.38);
+
+  // Soft vignette for mobile readability
+  float vig = smoothstep(1.15, 0.25, length(vUv - 0.5));
+  col *= 0.68 + 0.36 * vig;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 2. Iridescent Thin-Film Foil & Wax Seal Shader
+const FOIL_VERT = /* glsl */`
+varying vec3 vNormal;
+varying vec3 vViewDir;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+  vNormal = normalize(normalMatrix * normal);
+  vViewDir = normalize(-mvPos.xyz);
+  gl_Position = projectionMatrix * mvPos;
+}
+`;
+
+const FOIL_FRAG = /* glsl */`
+precision highp float;
+varying vec3 vNormal;
+varying vec3 vViewDir;
+varying vec2 vUv;
+
+uniform float uTime;
+uniform float uCharge;
+uniform vec3 uBaseColor;
+uniform vec3 uAccentColor;
+uniform sampler2D uEmbossMap;
+uniform float uHasMap;
+
+void main() {
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(vViewDir);
+  float ndv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = pow(1.0 - ndv, 2.4);
+
+  // Thin-film iridescent shift
+  vec3 irid = 0.5 + 0.5 * cos(6.28318 * (fresnel * 1.15 + uTime * 0.14 + vec3(0.0, 0.28, 0.58)));
+
+  vec3 L1 = normalize(vec3(0.55, 0.8, 0.7));
+  vec3 L2 = normalize(vec3(-0.7, -0.3, 0.6));
+  vec3 H1 = normalize(L1 + V);
+  float diff = max(dot(N, L1), 0.0) * 0.72 + max(dot(N, L2), 0.0) * 0.28 + 0.22;
+  float spec = pow(max(dot(N, H1), 0.0), 42.0);
+
+  vec3 col = uBaseColor * diff;
+  col = mix(col, uAccentColor * (0.7 + 0.5 * irid), fresnel * 0.78);
+  col += vec3(1.0, 0.94, 0.85) * spec * 0.85;
+
+  if (uHasMap > 0.5) {
+    vec4 tex = texture2D(uEmbossMap, vUv);
+    col = mix(col, uAccentColor * (1.15 + 0.3 * sin(uTime * 2.0)), tex.r * 0.72);
+  }
+
+  // Golden energy pulse when Sabaa holds to unseal
+  float pulse = 0.5 + 0.5 * sin(uTime * 10.0 - length(vUv - 0.5) * 14.0);
+  col += vec3(1.0, 0.82, 0.42) * uCharge * (0.45 + 0.55 * pulse);
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 3. Animated Volumetric-Style Candle Flame Shader
+const FLAME_VERT = /* glsl */`
+varying vec2 vUv;
+uniform float uTime;
+uniform float uSeed;
+uniform float uLit;
+uniform float uBlow;
+
+void main() {
+  vUv = uv;
+  vec3 pos = position;
+  float h = clamp((pos.y + 0.12) / 0.34, 0.0, 1.0);
+
+  // Flicker sway + horizontal bend when Sabaa blows
+  float sway = sin(uTime * 9.5 + uSeed * 6.28 + h * 4.0) * 0.028 * h
+             + cos(uTime * 15.0 + uSeed * 11.0) * 0.012 * h;
+  pos.x += sway + uBlow * 0.22 * h * h;
+  pos.z += cos(uTime * 8.2 + uSeed * 4.7) * 0.018 * h;
+  pos.y *= mix(0.01, 1.0 - uBlow * 0.42, uLit);
+  pos.xz *= mix(0.01, 1.0 + sin(uTime * 12.0 + uSeed) * 0.06, uLit);
+
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+}
+`;
+
+const FLAME_FRAG = /* glsl */`
+precision highp float;
+varying vec2 vUv;
+uniform float uTime;
+uniform float uSeed;
+uniform float uLit;
+uniform float uBlow;
+
+void main() {
+  if (uLit < 0.02) discard;
+  float y = vUv.y;
+  float flicker = 0.88 + 0.12 * sin(uTime * 17.0 + uSeed * 9.0);
+  vec3 blueBase = vec3(0.28, 0.62, 1.0);
+  vec3 coreWhite = vec3(1.0, 0.98, 0.88);
+  vec3 goldMid = vec3(1.0, 0.72, 0.22);
+  vec3 tipOrange = vec3(1.0, 0.32, 0.12);
+
+  vec3 col = mix(blueBase, coreWhite, smoothstep(0.05, 0.32, y));
+  col = mix(col, goldMid, smoothstep(0.32, 0.68, y));
+  col = mix(col, tipOrange, smoothstep(0.68, 0.98, y));
+
+  float radial = 1.0 - abs(vUv.x - 0.5) * 2.0;
+  float alpha = smoothstep(0.0, 0.15, y) * smoothstep(1.0, 0.55, y) * smoothstep(0.0, 0.45, radial);
+  alpha *= uLit * (1.0 - uBlow * 0.45) * flicker;
+
+  gl_FragColor = vec4(col * (1.35 * flicker), clamp(alpha, 0.0, 1.0));
+}
+`;
+
+// 4. GPU 4-Stage Morphing Particle Constellation Shader
+const MORPH_VERT = /* glsl */`
+attribute vec3 aPos0;
+attribute vec3 aPos1;
+attribute vec3 aPos2;
+attribute vec3 aPos3;
+attribute vec3 aSeed;
+
+uniform float uTime;
+uniform float uStage;
+uniform float uPixelRatio;
+uniform float uSpread;
+
+varying vec3 vColor;
+varying float vTwinkle;
+varying float vKind;
+
+vec3 getStagePos(float s) {
+  if (s <= 1.0) return mix(aPos0, aPos1, smoothstep(0.0, 1.0, s));
+  if (s <= 2.0) return mix(aPos1, aPos2, smoothstep(0.0, 1.0, s - 1.0));
+  return mix(aPos2, aPos3, smoothstep(0.0, 1.0, s - 2.0));
+}
+
+void main() {
+  float frac = fract(uStage);
+  float transitionSwirl = sin(frac * 3.14159265) * 0.85;
+
+  vec3 pos = getStagePos(uStage);
+
+  // Subtle living orbital drift + transition swirl burst
+  float t = uTime * (0.55 + aSeed.x * 0.5) + aSeed.y * 6.2831;
+  pos.x += sin(t + pos.y * 0.8) * (0.045 + transitionSwirl * 0.55);
+  pos.y += cos(t * 0.85 + pos.z * 0.8) * (0.045 + transitionSwirl * 0.45);
+  pos.z += sin(t * 0.7 + pos.x * 0.8) * (0.045 + transitionSwirl * 0.55);
+  pos *= uSpread;
+
+  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+  gl_Position = projectionMatrix * mvPos;
+
+  float size = (9.0 + aSeed.z * 16.0) * uPixelRatio;
+  gl_PointSize = clamp(size / max(-mvPos.z, 0.8), 1.5, 28.0);
+
+  vec3 rose = vec3(1.0, 0.48, 0.68);
+  vec3 gold = vec3(1.0, 0.84, 0.54);
+  vec3 pearl = vec3(1.0, 0.95, 0.98);
+  vColor = mix(rose, gold, aSeed.x);
+  vColor = mix(vColor, pearl, smoothstep(0.7, 1.0, aSeed.y));
+  vTwinkle = 0.65 + 0.35 * sin(uTime * (2.2 + aSeed.z * 3.0) + aSeed.y * 12.0);
+  vKind = aSeed.z;
+}
+`;
+
+const MORPH_FRAG = /* glsl */`
+precision highp float;
+varying vec3 vColor;
+varying float vTwinkle;
+varying float vKind;
+
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  if (d > 0.5) discard;
+
+  float glow = exp(-d * d * 18.0);
+  float sparkle = 0.0;
+  if (vKind > 0.72) {
+    sparkle = (max(0.0, 1.0 - abs(uv.x) * 18.0) * max(0.0, 1.0 - abs(uv.y) * 4.0)
+             + max(0.0, 1.0 - abs(uv.y) * 18.0) * max(0.0, 1.0 - abs(uv.x) * 4.0)) * 0.75;
+  }
+
+  float alpha = clamp((glow + sparkle) * vTwinkle * 0.92, 0.0, 1.0);
+  gl_FragColor = vec4(vColor * (1.1 + sparkle * 0.6), alpha);
+}
+`;
+
+// 5. GPU Ballistic 3D Fireworks Shader
+const FW_VERT = /* glsl */`
+attribute vec3 aOrigin;
+attribute vec3 aVelocity;
+attribute vec3 aColor;
+attribute float aStartTime;
+attribute float aLife;
+
+uniform float uTime;
+uniform float uPixelRatio;
+
+varying vec3 vColor;
+varying float vAlpha;
+
+void main() {
+  float age = uTime - aStartTime;
+  if (age < 0.0 || age > aLife) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    vAlpha = 0.0;
+    vColor = aColor;
+    return;
+  }
+
+  float progress = age / aLife;
+  // Drag + gravity ballistic curve
+  float drag = (1.0 - exp(-2.1 * age)) / 2.1;
+  vec3 pos = aOrigin + aVelocity * drag + vec3(0.0, -1.45, 0.0) * (0.5 * age * age);
+
+  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+  gl_Position = projectionMatrix * mvPos;
+
+  float fade = sin(min(progress * 4.5, 1.5707)) * pow(1.0 - progress, 1.35);
+  vAlpha = fade;
+  vColor = mix(vec3(1.0, 0.98, 0.92), aColor, smoothstep(0.0, 0.25, progress));
+  gl_PointSize = clamp((22.0 * (1.0 - progress * 0.45) * uPixelRatio) / max(-mvPos.z, 0.9), 2.0, 32.0);
+}
+`;
+
+const FW_FRAG = /* glsl */`
+precision highp float;
+varying vec3 vColor;
+varying float vAlpha;
+
+void main() {
+  if (vAlpha <= 0.01) discard;
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  if (d > 0.5) discard;
+  float core = exp(-d * d * 20.0);
+  gl_FragColor = vec4(vColor * 1.35, core * vAlpha);
+}
+`;
+
+/* ==========================================================================
+   THREE.JS SCENE & RENDERER SETUP
+   ========================================================================== */
+const canvas = document.getElementById('gl-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  alpha: false
+});
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(DPR);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0.4, 5.2);
+
+// Scene lighting for 3D cake, envelope, and rings
+const ambientLight = new THREE.AmbientLight(0xffd9e8, 0.75);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff0dd, 1.45);
+keyLight.position.set(2.5, 4.2, 3.8);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xff5c8a, 1.15);
+rimLight.position.set(-3.2, 1.6, -2.5);
+scene.add(rimLight);
+
+const candlePointLight = new THREE.PointLight(0xff9b42, 0.0, 6.5, 1.8);
+candlePointLight.position.set(0, 1.25, 0);
+scene.add(candlePointLight);
+
+/* ==========================================================================
+   NEBULA BACKDROP MESH
+   ========================================================================== */
+const nebulaUniforms = {
+  uTime: { value: 0 },
+  uResolution: { value: new THREE.Vector2(window.innerWidth * DPR, window.innerHeight * DPR) },
+  uPointer: { value: new THREE.Vector2(0, 0) },
+  uColorA: { value: new THREE.Color('#0c0514') },
+  uColorB: { value: new THREE.Color('#2a0d26') },
+  uColorC: { value: new THREE.Color('#b83b6b') }
+};
+
+const nebulaMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(2, 2),
+  new THREE.ShaderMaterial({
+    vertexShader: NEBULA_VERT,
+    fragmentShader: NEBULA_FRAG,
+    uniforms: nebulaUniforms,
+    depthWrite: false,
+    depthTest: false
+  })
+);
+nebulaMesh.frustumCulled = false;
+nebulaMesh.renderOrder = -100;
+scene.add(nebulaMesh);
+
+/* ==========================================================================
+   HELPER: CANVAS TEXTURES (WAX SEAL & CAKE TOPPER)
+   ========================================================================== */
+function createWaxSealTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Embossed ring
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.arc(128, 128, 98, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(128, 128, 84, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Monogram S ♥ V
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 54px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('S ♥ V', 128, 130);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function sampleTextPoints3D(text, count) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 200;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 104px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, c.width / 2, c.height / 2);
+
+  const img = ctx.getImageData(0, 0, c.width, c.height).data;
+  const pts = [];
+  for (let y = 0; y < c.height; y += 3) {
+    for (let x = 0; x < c.width; x += 3) {
+      const idx = (y * c.width + x) * 4;
+      if (img[idx] > 128) {
+        pts.push(
+          ((x / c.width) - 0.5) * 2.75,
+          ((0.5 - y / c.height)) * 1.15 + 0.55,
+          (Math.random() - 0.5) * 0.22
+        );
+      }
+    }
+  }
+  const out = new Float32Array(count * 3);
+  const total = Math.max(1, pts.length / 3);
+  for (let i = 0; i < count; i++) {
+    if (i < count * 0.72 && pts.length > 0) {
+      const p = (i % total) * 3;
+      out[i * 3] = pts[p] + (Math.random() - 0.5) * 0.03;
+      out[i * 3 + 1] = pts[p + 1] + (Math.random() - 0.5) * 0.03;
+      out[i * 3 + 2] = pts[p + 2];
+    } else {
+      // Halo stardust around her name
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 1.8 + Math.random() * 2.1;
+      out[i * 3] = Math.cos(ang) * rad;
+      out[i * 3 + 1] = Math.sin(ang) * rad * 0.7 + 0.45;
+      out[i * 3 + 2] = (Math.random() - 0.5) * 1.8;
+    }
+  }
+  return out;
+}
+
+/* ==========================================================================
+   ACT 0 GROUP: CELESTIAL VELVET ENVELOPE & WAX SEAL
+   ========================================================================== */
+const envelopeGroup = new THREE.Group();
+envelopeGroup.position.set(0, 0.22, 0);
+scene.add(envelopeGroup);
+
+const velvetMat = new THREE.MeshStandardMaterial({
+  color: 0x4c1028,
+  roughness: 0.58,
+  metalness: 0.16
+});
+
+const goldTrimMat = new THREE.MeshStandardMaterial({
+  color: 0xf5c97b,
+  roughness: 0.22,
+  metalness: 0.88
+});
+
+// Envelope body
+const envBody = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.56, 0.12), velvetMat);
+envelopeGroup.add(envBody);
+
+// Gold border frame
+const envFrame = new THREE.Mesh(new THREE.BoxGeometry(2.41, 1.62, 0.08), goldTrimMat);
+envFrame.position.z = -0.01;
+envelopeGroup.add(envFrame);
+
+// Ribbon cross bands
+const ribbonH = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.12, 0.145), goldTrimMat);
+envelopeGroup.add(ribbonH);
+const ribbonV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.59, 0.145), goldTrimMat);
+envelopeGroup.add(ribbonV);
+
+// Top hinged flap
+const flapPivot = new THREE.Group();
+flapPivot.position.set(0, 0.78, 0.065);
+envelopeGroup.add(flapPivot);
+
+const flapShape = new THREE.Shape();
+flapShape.moveTo(-1.175, 0);
+flapShape.lineTo(1.175, 0);
+flapShape.lineTo(0, -0.88);
+flapShape.closePath();
+
+const flapGeom = new THREE.ExtrudeGeometry(flapShape, {
+  depth: 0.03,
+  bevelEnabled: true,
+  bevelThickness: 0.012,
+  bevelSize: 0.012,
+  bevelSegments: 2
+});
+const flapMesh = new THREE.Mesh(flapGeom, velvetMat);
+flapMesh.position.z = 0.01;
+flapPivot.add(flapMesh);
+
+// Iridescent GLSL Wax Seal Medallion
+const sealUniforms = {
+  uTime: { value: 0 },
+  uCharge: { value: 0 },
+  uBaseColor: { value: new THREE.Color('#c21e56') },
+  uAccentColor: { value: new THREE.Color('#f7d08a') },
+  uEmbossMap: { value: createWaxSealTexture() },
+  uHasMap: { value: 1.0 }
+};
+
+const sealMat = new THREE.ShaderMaterial({
+  vertexShader: FOIL_VERT,
+  fragmentShader: FOIL_FRAG,
+  uniforms: sealUniforms
+});
+
+const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.09, 36), sealMat);
+waxSeal.rotation.x = Math.PI / 2;
+waxSeal.position.set(0, -0.04, 0.12);
+envelopeGroup.add(waxSeal);
+
+// Orbiting golden halo ring around envelope
+const envHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(1.58, 0.014, 12, 96),
+  new THREE.MeshBasicMaterial({ color: 0xf7cf86, transparent: true, opacity: 0.45 })
+);
+envHalo.rotation.x = 1.15;
+envHalo.rotation.y = 0.25;
+envelopeGroup.add(envHalo);
+
+/* ==========================================================================
+   ACT 1 GROUP: PROCEDURAL 3D BIRTHDAY CAKE & GLSL FLAME CANDLES
+   ========================================================================== */
+const cakeGroup = new THREE.Group();
+cakeGroup.position.set(0, -0.1, 0);
+cakeGroup.visible = false;
+scene.add(cakeGroup);
+
+// Golden Pedestal Stand
+const standPlate = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.18, 0.08, 48), goldTrimMat);
+standPlate.position.y = -0.78;
+cakeGroup.add(standPlate);
+const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.45, 32), goldTrimMat);
+standStem.position.y = -1.03;
+cakeGroup.add(standStem);
+const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 0.08, 40), goldTrimMat);
+standBase.position.y = -1.26;
+cakeGroup.add(standBase);
+
+// Cake Tiers (Rose-Velvet Sponge & Pearl Cream Frosting)
+const creamMat = new THREE.MeshStandardMaterial({ color: 0xffeef4, roughness: 0.38, metalness: 0.06 });
+const roseFrostMat = new THREE.MeshStandardMaterial({ color: 0xff8fab, roughness: 0.35, metalness: 0.08 });
+const berryMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.28, metalness: 0.1 });
+
+const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.0, 0.62, 48), roseFrostMat);
+tier1.position.y = -0.43;
+cakeGroup.add(tier1);
+
+const tier1Rim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.055, 16, 48), creamMat);
+tier1Rim.rotation.x = Math.PI / 2;
+tier1Rim.position.y = -0.12;
+cakeGroup.add(tier1Rim);
+
+const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.68, 0.54, 48), creamMat);
+tier2.position.y = 0.15;
+cakeGroup.add(tier2);
+
+const tier2Rim = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.045, 14, 48), goldTrimMat);
+tier2Rim.rotation.x = Math.PI / 2;
+tier2Rim.position.y = 0.42;
+cakeGroup.add(tier2Rim);
+
+// Pearl piping & ruby berries around base of tier 1 and tier 2
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2;
+  const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 14), i % 2 === 0 ? goldTrimMat : creamMat);
+  pearl.position.set(Math.cos(a) * 1.01, -0.7, Math.sin(a) * 1.01);
+  cakeGroup.add(pearl);
+}
+for (let i = 0; i < 10; i++) {
+  const a = (i / 10) * Math.PI * 2;
+  const berry = new THREE.Mesh(new THREE.SphereGeometry(0.058, 14, 14), berryMat);
+  berry.position.set(Math.cos(a) * 0.78, -0.07, Math.sin(a) * 0.78);
+  cakeGroup.add(berry);
+}
+
+// Golden Heart Crown Topper
+const crownRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 12, 40), goldTrimMat);
+crownRing.position.set(0, 0.74, 0);
+cakeGroup.add(crownRing);
+
+// 5 Interactive Candles with GLSL Flame Shaders
+const candles = [];
+const candleCount = 5;
+const candleColors = [0xff5c8a, 0xffd166, 0xff8fab, 0xf4a261, 0xff4d6d];
+
+for (let i = 0; i < candleCount; i++) {
+  const ang = (i / candleCount) * Math.PI * 2 - Math.PI / 2;
+  const r = 0.41;
+  const cGroup = new THREE.Group();
+  cGroup.position.set(Math.cos(ang) * r, 0.42, Math.sin(ang) * r);
+
+  const wax = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.042, 0.045, 0.34, 16),
+    new THREE.MeshStandardMaterial({ color: candleColors[i], roughness: 0.35 })
+  );
+  wax.position.y = 0.17;
+  wax.userData.candleIndex = i;
+  cGroup.add(wax);
+
+  // Invisible larger tap hitbox for comfy mobile finger tapping
+  const hitMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.62, 12),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hitMesh.position.y = 0.28;
+  hitMesh.userData.candleIndex = i;
+  cGroup.add(hitMesh);
+
+  const wick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.008, 0.008, 0.05, 8),
+    new THREE.MeshBasicMaterial({ color: 0x222222 })
+  );
+  wick.position.y = 0.36;
+  cGroup.add(wick);
+
+  // Teardrop flame geometry
+  const flameGeo = new THREE.ConeGeometry(0.065, 0.24, 20, 10, true);
+  flameGeo.translate(0, 0.12, 0);
+  const flameUniforms = {
+    uTime: { value: 0 },
+    uSeed: { value: i * 1.37 },
+    uLit: { value: 1.0 },
+    uBlow: { value: 0.0 }
+  };
+  const flameMat = new THREE.ShaderMaterial({
+    vertexShader: FLAME_VERT,
+    fragmentShader: FLAME_FRAG,
+    uniforms: flameUniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending
+  });
+  const flame = new THREE.Mesh(flameGeo, flameMat);
+  flame.position.y = 0.37;
+  flame.userData.candleIndex = i;
+  cGroup.add(flame);
+
+  cakeGroup.add(cGroup);
+  candles.push({
+    index: i,
+    group: cGroup,
+    hitMesh,
+    wax,
+    flame,
+    uniforms: flameUniforms,
+    lit: true,
+    targetLit: 1.0
+  });
+}
+
+/* ==========================================================================
+   ACT 2 GROUP: 3D CONSTELLATION NODES & GOLDEN LINES
+   ========================================================================== */
+const constellationGroup = new THREE.Group();
+constellationGroup.position.set(0, 0.22, 0);
+constellationGroup.visible = false;
+scene.add(constellationGroup);
+
+const starNodes = [];
+const starCoords = [
+  new THREE.Vector3(-1.18,  0.18,  0.12),
+  new THREE.Vector3(-0.68,  0.54, -0.18),
+  new THREE.Vector3( 0.00,  0.22,  0.22),
+  new THREE.Vector3( 0.68,  0.54, -0.12),
+  new THREE.Vector3( 1.18,  0.18,  0.14),
+  new THREE.Vector3( 0.52, -0.46,  0.18),
+  new THREE.Vector3(-0.52, -0.46,  0.16)
+];
+
+const starLinePoints = [];
+starCoords.forEach((pt, idx) => {
+  const starGeo = new THREE.OctahedronGeometry(0.12, 1);
+  const starMat = new THREE.MeshStandardMaterial({
+    color: 0xffe4b5,
+    emissive: 0xff5c8a,
+    emissiveIntensity: idx === 0 ? 1.4 : 0.45,
+    roughness: 0.15,
+    metalness: 0.7
+  });
+  const mesh = new THREE.Mesh(starGeo, starMat);
+  mesh.position.copy(pt);
+  mesh.userData.starIndex = idx;
+
+  // Invisible tap sphere for mobile precision
+  const tapOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 12, 12),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  tapOrb.userData.starIndex = idx;
+  mesh.add(tapOrb);
+
+  constellationGroup.add(mesh);
+  starNodes.push({ mesh, tapOrb, basePos: pt.clone() });
+
+  starLinePoints.push(pt);
+});
+starLinePoints.push(starCoords[0]); // Close heart-like loop
+
+const constLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(starLinePoints),
+  new THREE.LineBasicMaterial({ color: 0xf5c97b, transparent: true, opacity: 0.45 })
+);
+constellationGroup.add(constLine);
+
+/* ==========================================================================
+   ACT 3 GROUP: INTERLOCKING 3D PROMISE RINGS & SOLITAIRE DIAMOND
+   ========================================================================== */
+const ringsGroup = new THREE.Group();
+ringsGroup.position.set(0, 0.88, 0);
+ringsGroup.visible = false;
+scene.add(ringsGroup);
+
+const ringUniforms = {
+  uTime: { value: 0 },
+  uCharge: { value: 0 },
+  uBaseColor: { value: new THREE.Color('#f2bd6b') },
+  uAccentColor: { value: new THREE.Color('#ff9ebb') },
+  uEmbossMap: { value: sealUniforms.uEmbossMap.value },
+  uHasMap: { value: 0.0 }
+};
+
+const ringShaderMat = new THREE.ShaderMaterial({
+  vertexShader: FOIL_VERT,
+  fragmentShader: FOIL_FRAG,
+  uniforms: ringUniforms
+});
+
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 24, 72), ringShaderMat);
+ring1.position.x = -0.32;
+ring1.rotation.set(0.4, 0.45, 0);
+ringsGroup.add(ring1);
+
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.075, 24, 72), goldTrimMat);
+ring2.position.x = 0.32;
+ring2.rotation.set(-0.4, -0.45, 0.2);
+ringsGroup.add(ring2);
+
+// Faceted Solitaire Diamond atop Ring 1
+const diamondMat = new THREE.ShaderMaterial({
+  vertexShader: FOIL_VERT,
+  fragmentShader: FOIL_FRAG,
+  uniforms: {
+    uTime: ringUniforms.uTime,
+    uCharge: { value: 0.25 },
+    uBaseColor: { value: new THREE.Color('#e8f7ff') },
+    uAccentColor: { value: new THREE.Color('#ff99cc') },
+    uEmbossMap: ringUniforms.uEmbossMap,
+    uHasMap: { value: 0.0 }
+  }
+});
+const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), diamondMat);
+diamond.position.set(-0.32, 0.66, 0.24);
+ringsGroup.add(diamond);
+
+/* ==========================================================================
+   GPU 3,600-PARTICLE 4-STAGE MORPHING SYSTEM
+   ========================================================================== */
+const PARTICLE_COUNT = 3600;
+const pos0 = new Float32Array(PARTICLE_COUNT * 3); // Swirling Envelope Vortex
+const pos1 = new Float32Array(PARTICLE_COUNT * 3); // Glowing 3D Heart Halo around Cake
+const pos2 = new Float32Array(PARTICLE_COUNT * 3); // Celestial Sphere around Constellation
+const pos3 = sampleTextPoints3D('SABAA ♥', PARTICLE_COUNT); // Act 4 "SABAA ♥"
+const seeds = new Float32Array(PARTICLE_COUNT * 3);
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const i3 = i * 3;
+  // Stage 0: Swirling Galaxy Vortex
+  const a0 = Math.random() * Math.PI * 2;
+  const r0 = 1.2 + Math.random() * 2.5;
+  pos0[i3]     = Math.cos(a0) * r0;
+  pos0[i3 + 1] = (Math.random() - 0.5) * 2.4 + Math.sin(a0 * 2.0) * 0.35;
+  pos0[i3 + 2] = Math.sin(a0) * r0 - 0.4;
+
+  // Stage 1: Parametric 3D Heart + Sparkle Halo around Cake
+  const t = Math.random() * Math.PI * 2;
+  const hx = 16 * Math.pow(Math.sin(t), 3);
+  const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+  const scale = (i % 4 === 0) ? 0.13 : 0.115 + Math.random() * 0.02;
+  pos1[i3]     = hx * scale + (Math.random() - 0.5) * 0.18;
+  pos1[i3 + 1] = hy * scale + 0.35 + (Math.random() - 0.5) * 0.18;
+  pos1[i3 + 2] = (Math.random() - 0.5) * 0.9 - 0.7;
+
+  // Stage 2: Constellation Sphere & Rings
+  const u = Math.random();
+  const v = Math.random();
+  const theta = 2 * Math.PI * u;
+  const phi = Math.acos(2 * v - 1);
+  const r2 = 1.85 + Math.random() * 1.4;
+  pos2[i3]     = r2 * Math.sin(phi) * Math.cos(theta);
+  pos2[i3 + 1] = r2 * Math.cos(phi) * 0.75 + 0.45;
+  pos2[i3 + 2] = r2 * Math.sin(phi) * Math.sin(theta) - 0.3;
+
+  seeds[i3]     = Math.random();
+  seeds[i3 + 1] = Math.random();
+  seeds[i3 + 2] = Math.random();
+}
+
+const morphGeo = new THREE.BufferGeometry();
+morphGeo.setAttribute('position', new THREE.BufferAttribute(pos0.slice(), 3));
+morphGeo.setAttribute('aPos0', new THREE.BufferAttribute(pos0, 3));
+morphGeo.setAttribute('aPos1', new THREE.BufferAttribute(pos1, 3));
+morphGeo.setAttribute('aPos2', new THREE.BufferAttribute(pos2, 3));
+morphGeo.setAttribute('aPos3', new THREE.BufferAttribute(pos3, 3));
+morphGeo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 3));
+
+const morphUniforms = {
+  uTime: { value: 0 },
+  uStage: { value: 0 },
+  uPixelRatio: { value: DPR },
+  uSpread: { value: 1.0 }
+};
+
+const morphPoints = new THREE.Points(
+  morphGeo,
+  new THREE.ShaderMaterial({
+    vertexShader: MORPH_VERT,
+    fragmentShader: MORPH_FRAG,
+    uniforms: morphUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  })
+);
+scene.add(morphPoints);
+
+/* ==========================================================================
+   GPU FIREWORKS POOL (RING BUFFER, ZERO PER-FRAME CPU PHYSICS)
+   ========================================================================== */
+const FW_POOL = 2400;
+const fwOrigins = new Float32Array(FW_POOL * 3);
+const fwVels = new Float32Array(FW_POOL * 3);
+const fwColors = new Float32Array(FW_POOL * 3);
+const fwStarts = new Float32Array(FW_POOL);
+const fwLives = new Float32Array(FW_POOL);
+fwStarts.fill(-999);
+
+const fwGeo = new THREE.BufferGeometry();
+fwGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(FW_POOL * 3), 3));
+fwGeo.setAttribute('aOrigin', new THREE.BufferAttribute(fwOrigins, 3));
+fwGeo.setAttribute('aVelocity', new THREE.BufferAttribute(fwVels, 3));
+fwGeo.setAttribute('aColor', new THREE.BufferAttribute(fwColors, 3));
+fwGeo.setAttribute('aStartTime', new THREE.BufferAttribute(fwStarts, 1));
+fwGeo.setAttribute('aLife', new THREE.BufferAttribute(fwLives, 1));
+
+const fwUniforms = {
+  uTime: { value: 0 },
+  uPixelRatio: { value: DPR }
+};
+
+const fwPoints = new THREE.Points(
+  fwGeo,
+  new THREE.ShaderMaterial({
+    vertexShader: FW_VERT,
+    fragmentShader: FW_FRAG,
+    uniforms: fwUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  })
+);
+fwPoints.frustumCulled = false;
+scene.add(fwPoints);
+
+let fwCursor = 0;
+const FW_PALETTES = [
+  [new THREE.Color('#ff5c8a'), new THREE.Color('#ffd166')],
+  [new THREE.Color('#ff8fab'), new THREE.Color('#fff0f3')],
+  [new THREE.Color('#f5c97b'), new THREE.Color('#ff9f1c')],
+  [new THREE.Color('#c77dff'), new THREE.Color('#ff70a6')]
+];
+
+function spawnFirework(x = 0, y = 0.7, z = 0, heartMode = false) {
+  const count = 110;
+  const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+  const now = clock.getElapsedTime();
+
+  for (let i = 0; i < count; i++) {
+    const idx = fwCursor % FW_POOL;
+    fwCursor++;
+    const i3 = idx * 3;
+    fwOrigins[i3] = x;
+    fwOrigins[i3 + 1] = y;
+    fwOrigins[i3 + 2] = z;
+
+    if (heartMode) {
+      const t = (i / count) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      const sp = 0.14 + Math.random() * 0.03;
+      fwVels[i3] = hx * sp;
+      fwVels[i3 + 1] = hy * sp + 0.5;
+      fwVels[i3 + 2] = (Math.random() - 0.5) * 0.7;
+    } else {
+      const u = Math.random();
+      const v = Math.random();
+      const th = 2 * Math.PI * u;
+      const ph = Math.acos(2 * v - 1);
+      const speed = 1.4 + Math.random() * 2.1;
+      fwVels[i3] = Math.sin(ph) * Math.cos(th) * speed;
+      fwVels[i3 + 1] = Math.cos(ph) * speed + 0.65;
+      fwVels[i3 + 2] = Math.sin(ph) * Math.sin(th) * speed;
+    }
+
+    const c = pal[i % pal.length];
+    fwColors[i3] = c.r;
+    fwColors[i3 + 1] = c.g;
+    fwColors[i3 + 2] = c.b;
+    fwStarts[idx] = now;
+    fwLives[idx] = 1.65 + Math.random() * 0.8;
+  }
+
+  fwGeo.attributes.aOrigin.needsUpdate = true;
+  fwGeo.attributes.aVelocity.needsUpdate = true;
+  fwGeo.attributes.aColor.needsUpdate = true;
+  fwGeo.attributes.aStartTime.needsUpdate = true;
+  fwGeo.attributes.aLife.needsUpdate = true;
+  sound.playFireworkBurst();
+}
+
+/* ==========================================================================
+   STATE & CHAPTER MANAGEMENT
+   ========================================================================== */
+let currentAct = 0;
+let targetStage = 0;
+let currentStage = 0;
+let targetCamPos = new THREE.Vector3(0, 0.35, 5.1);
+let targetRotY = 0;
+let targetRotX = 0;
+let curRotY = 0;
+let curRotX = 0;
+let blowStrength = 0;
+let wishMade = false;
+
+const THEMES = [
+  { a: '#0c0514', b: '#2a0d26', c: '#b83b6b' }, // Act 0: Velvet Rose Night
+  { a: '#120714', b: '#3b1526', c: '#e07a3b' }, // Act 1: Candlelit Warmth
+  { a: '#060a1d', b: '#18133d', c: '#d94c8a' }, // Act 2: Celestial Indigo
+  { a: '#140817', b: '#33122c', c: '#d4944e' }, // Act 3: Champagne Rose-Gold
+  { a: '#050412', b: '#1c0c2b', c: '#ff4f8b' }  // Act 4: Firework Euphoria
+];
+
+const targetColA = new THREE.Color(THEMES[0].a);
+const targetColB = new THREE.Color(THEMES[0].b);
+const targetColC = new THREE.Color(THEMES[0].c);
+
+function getPortraitFitZ(baseZ) {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  return aspect < 0.72 ? baseZ * (0.72 / Math.max(0.43, aspect)) : baseZ;
+}
+
+const lookTarget = new THREE.Vector3(0, -0.25, 0);
+
+function goToAct(idx) {
+  currentAct = Math.max(0, Math.min(4, idx));
+  document.querySelectorAll('.act').forEach((el, i) => {
+    el.classList.toggle('active', i === currentAct);
+  });
+  document.querySelectorAll('.step-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === currentAct);
+    if (i < currentAct) dot.classList.add('visited');
+  });
+
+  // Update 3D visibility & camera framing for portrait mobile screen
+  envelopeGroup.visible = currentAct === 0;
+  cakeGroup.visible = currentAct === 1;
+  constellationGroup.visible = currentAct === 2;
+  ringsGroup.visible = currentAct === 3;
+
+  const th = THEMES[currentAct];
+  targetColA.set(th.a);
+  targetColB.set(th.b);
+  targetColC.set(th.c);
+  targetRotY = 0;
+  targetRotX = 0;
+  curRotY = 0;
+  curRotX = 0;
+
+  if (currentAct === 0) {
+    targetStage = 0;
+    targetCamPos.set(0, 0.22, getPortraitFitZ(4.9));
+    lookTarget.set(0, -0.1, 0);
+  } else if (currentAct === 1) {
+    targetStage = 1;
+    targetCamPos.set(0, 0.55, getPortraitFitZ(4.55));
+    lookTarget.set(0, -0.25, 0);
+  } else if (currentAct === 2) {
+    targetStage = 2;
+    targetCamPos.set(0, 0.22, getPortraitFitZ(4.85));
+    lookTarget.set(0, -0.05, 0);
+    updateMemoryCard();
+  } else if (currentAct === 3) {
+    targetStage = 2;
+    targetCamPos.set(0, 0.28, getPortraitFitZ(4.7));
+    lookTarget.set(0, -0.45, 0);
+    initScratchCanvas();
+  } else if (currentAct === 4) {
+    targetStage = 3;
+    targetCamPos.set(0, 0.42, getPortraitFitZ(4.95));
+    lookTarget.set(0, 0.15, 0);
+    setTimeout(() => spawnFirework(0, 1.0, -0.5, true), 350);
+  }
+}
+
+document.querySelectorAll('.step-dot').forEach((dot) => {
+  dot.addEventListener('click', () => {
+    sound.playSparkle();
+    goToAct(Number(dot.dataset.act));
+  });
+});
+
+document.getElementById('audio-toggle').addEventListener('click', () => {
+  sound.toggle();
+});
+
+/* ==========================================================================
+   ACT 0 INTERACTION: HOLD OR TAP WAX SEAL TO UNSEAL
+   ========================================================================== */
+const sealBtn = document.getElementById('seal-btn');
+const sealRing = document.getElementById('seal-ring');
+const sealHint = document.getElementById('seal-hint');
+let sealHoldTimer = null;
+let sealProgress = 0;
+let unsealed = false;
+
+function triggerUnseal() {
+  if (unsealed) return;
+  unsealed = true;
+  clearInterval(sealHoldTimer);
+  sealBtn.classList.remove('charging');
+  sealRing.style.strokeDashoffset = '0';
+  sealHint.textContent = '✨ Unsealed for Sabaa!';
+
+  if (!sound.enabled) sound.toggle(true);
+  sound.playUnsealChord();
+
+  // Open flap animation + celebration burst
+  spawnFirework(0, 0.35, 0.3, true);
+  setTimeout(() => sound.playHappyBirthdayMotif(), 400);
+  setTimeout(() => {
+    goToAct(1);
+    unsealed = false;
+    sealProgress = 0;
+    sealRing.style.strokeDashoffset = '295';
+    sealUniforms.uCharge.value = 0;
+    sealHint.textContent = 'Hold or tap the seal · From Vishu 💕';
+  }, 950);
+}
+
+function startSealHold(e) {
+  e.preventDefault();
+  if (unsealed) return;
+  sealBtn.classList.add('charging');
+  const start = performance.now();
+  clearInterval(sealHoldTimer);
+  sealHoldTimer = setInterval(() => {
+    const dt = performance.now() - start;
+    sealProgress = Math.min(1, dt / 750);
+    sealRing.style.strokeDashoffset = String(295 * (1 - sealProgress));
+    sealUniforms.uCharge.value = sealProgress;
+    if (sealProgress >= 1) triggerUnseal();
+  }, 16);
+}
+
+function endSealHold() {
+  if (unsealed) return;
+  clearInterval(sealHoldTimer);
+  sealBtn.classList.remove('charging');
+  // If she gave it a quick tap (<750ms), still smoothly unseal so mobile feel is effortless!
+  if (sealProgress > 0.03) {
+    triggerUnseal();
+  } else {
+    sealRing.style.strokeDashoffset = '295';
+    sealUniforms.uCharge.value = 0;
+  }
+}
+
+sealBtn.addEventListener('pointerdown', startSealHold);
+window.addEventListener('pointerup', endSealHold);
+window.addEventListener('pointercancel', endSealHold);
+
+/* ==========================================================================
+   ACT 1 INTERACTION: CANDLES, HOLD-TO-BLOW & OPTIONAL MIC BLOW
+   ========================================================================== */
+const cakeStatusEl = document.getElementById('cake-status');
+const blowHoldBtn = document.getElementById('blow-hold-btn');
+const micBlowBtn = document.getElementById('mic-blow-btn');
+const relightBtn = document.getElementById('relight-btn');
+const toAct2Btn = document.getElementById('to-act-2');
+const blowBarWrap = document.getElementById('blow-bar-wrap');
+const blowBarFill = document.getElementById('blow-bar-fill');
+
+function refreshCakeUI() {
+  const litCount = candles.filter((c) => c.lit).length;
+  if (litCount > 0) {
+    cakeStatusEl.textContent = `🕯️ ${litCount} of 5 candles glowing`;
+    blowHoldBtn.style.display = 'inline-flex';
+    relightBtn.style.display = litCount < 5 ? 'inline-flex' : 'none';
+    toAct2Btn.style.display = wishMade ? 'inline-flex' : 'none';
+  } else {
+    cakeStatusEl.textContent = '🌟 Wish made! May every dream come true, Sabaa!';
+    blowHoldBtn.style.display = 'none';
+    micBlowBtn.style.display = 'none';
+    relightBtn.style.display = 'inline-flex';
+    toAct2Btn.style.display = 'inline-flex';
+  }
+}
+
+function extinguishAllCandles() {
+  candles.forEach((c) => {
+    c.lit = false;
+    c.targetLit = 0.0;
+  });
+  wishMade = true;
+  blowStrength = 0;
+  blowBarWrap.classList.remove('show');
+  blowBarFill.style.width = '0%';
+  refreshCakeUI();
+  spawnFirework(-0.5, 1.1, 0, true);
+  setTimeout(() => spawnFirework(0.55, 1.25, -0.2, false), 220);
+  showToast('🌟 Wish Sent to the Stars!', window.innerWidth / 2, window.innerHeight * 0.34);
+}
+
+let blowTimer = null;
+let blowProgress = 0;
+
+function startHoldBlow(e) {
+  e.preventDefault();
+  if (!candles.some((c) => c.lit)) return;
+  blowBarWrap.classList.add('show');
+  clearInterval(blowTimer);
+  blowTimer = setInterval(() => {
+    blowProgress = Math.min(1, blowProgress + 0.028);
+    blowStrength = blowProgress;
+    blowBarFill.style.width = `${Math.round(blowProgress * 100)}%`;
+    if (blowProgress >= 1) {
+      clearInterval(blowTimer);
+      blowProgress = 0;
+      extinguishAllCandles();
+    }
+  }, 24);
+}
+
+function stopHoldBlow() {
+  clearInterval(blowTimer);
+  blowProgress = 0;
+  blowStrength = 0;
+  blowBarFill.style.width = '0%';
+  blowBarWrap.classList.remove('show');
+}
+
+blowHoldBtn.addEventListener('pointerdown', startHoldBlow);
+window.addEventListener('pointerup', stopHoldBlow);
+window.addEventListener('pointercancel', stopHoldBlow);
+
+relightBtn.addEventListener('click', () => {
+  candles.forEach((c) => {
+    c.lit = true;
+    c.targetLit = 1.0;
+  });
+  sound.playSparkle();
+  micBlowBtn.style.display = 'inline-flex';
+  refreshCakeUI();
+});
+
+toAct2Btn.addEventListener('click', () => {
+  sound.playSparkle();
+  goToAct(2);
+});
+document.getElementById('skip-to-2').addEventListener('click', () => {
+  sound.playSparkle();
+  goToAct(2);
+});
+
+// Optional Microphone Breath Detector
+let micStream = null;
+let micActive = false;
+micBlowBtn.addEventListener('click', async () => {
+  if (micActive) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micBlowBtn.textContent = 'Hold button to blow';
+    return;
+  }
+  try {
+    micBlowBtn.textContent = '🌬️ Blow Now...';
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(micStream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    micActive = true;
+    blowBarWrap.classList.add('show');
+
+    let energy = 0;
+    const pollMic = () => {
+      if (!micActive || currentAct !== 1 || !candles.some((c) => c.lit)) {
+        micActive = false;
+        micStream?.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      analyser.getByteFrequencyData(data);
+      const lowAvg = data.slice(0, 14).reduce((a, b) => a + b, 0) / 14;
+      if (lowAvg > 85) {
+        energy = Math.min(1, energy + 0.055);
+      } else {
+        energy = Math.max(0, energy - 0.02);
+      }
+      blowStrength = energy;
+      blowBarFill.style.width = `${Math.round(energy * 100)}%`;
+      if (energy >= 1) {
+        micActive = false;
+        micStream?.getTracks().forEach((t) => t.stop());
+        extinguishAllCandles();
+        return;
+      }
+      requestAnimationFrame(pollMic);
+    };
+    pollMic();
+  } catch {
+    micBlowBtn.textContent = 'Mic blocked · Hold button';
+  }
+});
+
+/* ==========================================================================
+   ACT 2 INTERACTION: 7 CONSTELLATION CARDS
+   ========================================================================== */
+const MEMORIES = [
+  {
+    emoji: '🌅',
+    title: 'Your Smile, My Sunrise',
+    body: 'Before you, mornings were just alarms and routines. With you, even the sleepiest hour feels like golden sunlight streaming into a room.'
+  },
+  {
+    emoji: '💫',
+    title: 'The Day Our Worlds Aligned',
+    body: 'The moment the universe introduced me to my forever. Every second since has been my favorite chapter, and I would choose you in every lifetime.'
+  },
+  {
+    emoji: '💍',
+    title: 'My To-Be-Wife',
+    body: 'Knowing that I get to marry you — that I get to build a home, a kitchen, a quiet Sunday morning, and a whole lifetime with you — humbles me every day.'
+  },
+  {
+    emoji: '🏡',
+    title: 'Home Is You, Sabaa',
+    body: 'Not an address, not a city — wherever you rest your head and laugh at my terrible jokes, that is where my heart lives.'
+  },
+  {
+    emoji: '✨',
+    title: 'Your Grace & Strength',
+    body: 'I admire how deeply you care, how fiercely you love, and how effortlessly you make everyone around you feel seen.'
+  },
+  {
+    emoji: '🌙',
+    title: 'Even the Quiet Nights',
+    body: 'Whether we are together or counting miles apart, one thought of you turns distance into patience and longing into gratitude.'
+  },
+  {
+    emoji: '🎂',
+    title: 'Happy Birthday, My Love',
+    body: 'Today is all about celebrating the miracle of you being born — and thanking the stars that your path crossed mine forever.'
+  }
+];
+
+const SKY_WHISPERS = [
+  '“You are my favorite notification 💕”',
+  '“Meeting you changed my life ✨”',
+  '“Future Mrs. ❤️”',
+  '“Prettiest soul I know 🌸”',
+  '“My safest place 🏡”',
+  '“Forever starts with you 💍”',
+  '“Happy Birthday, Sabaa! 🎂”'
+];
+
+let memIdx = 0;
+const memNum = document.getElementById('mem-num');
+const memEmoji = document.getElementById('mem-emoji');
+const memTitle = document.getElementById('mem-title');
+const memBody = document.getElementById('mem-body');
+
+function updateMemoryCard() {
+  const m = MEMORIES[memIdx];
+  memNum.textContent = `STAR ${memIdx + 1} OF ${MEMORIES.length}`;
+  memEmoji.textContent = m.emoji;
+  memTitle.textContent = m.title;
+  memBody.textContent = m.body;
+  starNodes.forEach((s, i) => {
+    s.mesh.material.emissiveIntensity = i === memIdx ? 1.6 : 0.35;
+    s.mesh.scale.setScalar(i === memIdx ? 1.45 : 0.95);
+  });
+}
+
+function stepMemory(dir) {
+  memIdx = (memIdx + dir + MEMORIES.length) % MEMORIES.length;
+  sound.playSparkle();
+  updateMemoryCard();
+}
+
+document.getElementById('prev-mem').addEventListener('click', () => stepMemory(-1));
+document.getElementById('next-mem').addEventListener('click', () => stepMemory(1));
+document.getElementById('to-act-3').addEventListener('click', () => {
+  sound.playSparkle();
+  goToAct(3);
+});
+
+// Swipe gesture on memory deck
+const memoryDeck = document.getElementById('memory-deck');
+let deckTouchX = null;
+memoryDeck.addEventListener('touchstart', (e) => {
+  deckTouchX = e.touches[0].clientX;
+}, { passive: true });
+memoryDeck.addEventListener('touchend', (e) => {
+  if (deckTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - deckTouchX;
+  deckTouchX = null;
+  if (Math.abs(dx) > 42) stepMemory(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+/* ==========================================================================
+   ACT 3 INTERACTION: GOLD FOIL SCRATCH-OFF SECRET NOTE
+   ========================================================================== */
+const scratchCanvas = document.getElementById('scratch-canvas');
+const scratchStatus = document.getElementById('scratch-status');
+let scratchReady = false;
+let scratchDone = false;
+
+function initScratchCanvas() {
+  if (scratchReady || scratchDone) return;
+  const rect = scratchCanvas.parentElement.getBoundingClientRect();
+  if (rect.width < 10) return;
+  scratchReady = true;
+  scratchCanvas.width = rect.width * 2;
+  scratchCanvas.height = rect.height * 2;
+  const ctx = scratchCanvas.getContext('2d');
+  ctx.scale(2, 2);
+
+  // Shimmering rose-gold foil coating
+  const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  grad.addColorStop(0, '#e3a857');
+  grad.addColorStop(0.35, '#ffe5a3');
+  grad.addColorStop(0.68, '#d48d46');
+  grad.addColorStop(1, '#f7c588');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  // Subtle foil sparkles & prompt
+  ctx.fillStyle = 'rgba(70, 22, 16, 0.78)';
+  ctx.font = '700 13px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('✨ SCRATCH GOLD FOIL HERE ✨', rect.width / 2, rect.height / 2);
+
+  let scratching = false;
+  let strokes = 0;
+
+  const scratchAt = (clientX, clientY) => {
+    if (scratchDone) return;
+    const r = scratchCanvas.getBoundingClientRect();
+    const x = clientX - r.left;
+    const y = clientY - r.top;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fill();
+    strokes++;
+    if (strokes % 10 === 0) {
+      sound.playSparkle();
+      // Sample cleared pixels
+      const px = ctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+      let cleared = 0;
+      for (let i = 3; i < px.length; i += 64) {
+        if (px[i] < 40) cleared++;
+      }
+      const ratio = cleared / (px.length / 64);
+      if (ratio > 0.48) finishScratch();
+    }
+  };
+
+  scratchCanvas.addEventListener('pointerdown', (e) => {
+    scratching = true;
+    scratchAt(e.clientX, e.clientY);
+  });
+  scratchCanvas.addEventListener('pointermove', (e) => {
+    if (scratching) scratchAt(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointerup', () => { scratching = false; });
+}
+
+function finishScratch() {
+  if (scratchDone) return;
+  scratchDone = true;
+  scratchCanvas.classList.add('done');
+  scratchStatus.textContent = '💍 Secret note unlocked with love!';
+  sound.playUnsealChord();
+  spawnFirework(0, 0.85, 0, true);
+}
+
+document.getElementById('reveal-scratch-btn').addEventListener('click', finishScratch);
+document.getElementById('back-to-2').addEventListener('click', () => goToAct(2));
+document.getElementById('to-act-4').addEventListener('click', () => {
+  sound.playSparkle();
+  goToAct(4);
+});
+
+/* ==========================================================================
+   ACT 4 INTERACTION: GRAND FINALE & REPLAY
+   ========================================================================== */
+document.getElementById('grand-finale-btn').addEventListener('click', () => {
+  const spots = [
+    [0, 1.15, 0, true],
+    [-1.1, 1.35, -0.4, false],
+    [1.1, 1.3, -0.3, false],
+    [-0.55, 0.75, 0.2, true],
+    [0.6, 0.85, 0.2, true],
+    [0, 1.45, -0.6, false]
+  ];
+  spots.forEach(([x, y, z, h], idx) => {
+    setTimeout(() => spawnFirework(x, y, z, h), idx * 240);
+  });
+  sound.playHappyBirthdayMotif();
+});
+
+document.getElementById('replay-btn').addEventListener('click', () => {
+  sound.playSparkle();
+  goToAct(0);
+});
+
+/* ==========================================================================
+   TOAST MICRO-NOTES + UNIFIED 3D POINTER / RAYCAST INTERACTION
+   ========================================================================== */
+const toastLayer = document.getElementById('toast-layer');
+function showToast(text, x, y) {
+  const el = document.createElement('div');
+  el.className = 'sky-note';
+  el.textContent = text;
+  el.style.left = `${Math.max(90, Math.min(window.innerWidth - 90, x))}px`;
+  el.style.top = `${Math.max(80, Math.min(window.innerHeight - 140, y))}px`;
+  toastLayer.appendChild(el);
+  setTimeout(() => el.remove(), 2550);
+}
+
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let isDragging = false;
+let dragDist = 0;
+let lastX = 0;
+let lastY = 0;
+
+canvas.addEventListener('pointerdown', (e) => {
+  isDragging = true;
+  dragDist = 0;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const nx = (e.clientX / window.innerWidth) * 2 - 1;
+  const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+  nebulaUniforms.uPointer.value.lerp(new THREE.Vector2(nx, ny), 0.15);
+
+  if (!isDragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  dragDist += Math.hypot(dx, dy);
+  lastX = e.clientX;
+  lastY = e.clientY;
+
+  targetRotY += dx * 0.0085;
+  targetRotX = Math.max(-0.55, Math.min(0.55, targetRotX + dy * 0.0055));
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  const wasTap = dragDist < 10;
+  isDragging = false;
+  if (!wasTap) return;
+
+  pointerNDC.set(
+    (e.clientX / window.innerWidth) * 2 - 1,
+    -(e.clientY / window.innerHeight) * 2 + 1
+  );
+  raycaster.setFromCamera(pointerNDC, camera);
+
+  // Act 1: Tap individual candle to toggle/light it
+  if (currentAct === 1) {
+    const hits = raycaster.intersectObjects(candles.map((c) => c.hitMesh), false);
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.candleIndex;
+      const c = candles[idx];
+      c.lit = !c.lit;
+      c.targetLit = c.lit ? 1.0 : 0.0;
+      sound.playSparkle();
+      refreshCakeUI();
+      if (c.lit) showToast('🕯️ Candle Lit!', e.clientX, e.clientY);
+      return;
+    }
+  }
+
+  // Act 2: Tap glowing constellation star to reveal sweet whisper & jump to card
+  if (currentAct === 2) {
+    const hits = raycaster.intersectObjects(starNodes.map((s) => s.tapOrb), false);
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.starIndex;
+      memIdx = idx;
+      updateMemoryCard();
+      sound.playSparkle();
+      showToast(SKY_WHISPERS[idx], e.clientX, e.clientY);
+      return;
+    }
+  }
+
+  // Act 4 (or sky tap anywhere): Launch firework at tapped 3D coordinate!
+  if (currentAct === 4 || currentAct === 2) {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hitPt = new THREE.Vector3();
+    raycaster.ray.intersectPlane(plane, hitPt);
+    spawnFirework(hitPt.x, Math.max(-0.4, hitPt.y), hitPt.z - 0.3, Math.random() > 0.45);
+  }
+});
+
+canvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+// Subtle optional DeviceOrientation tilt parallax on mobile
+window.addEventListener('deviceorientation', (e) => {
+  if (e.gamma === null || e.beta === null) return;
+  const gx = Math.max(-1, Math.min(1, e.gamma / 35));
+  const gy = Math.max(-1, Math.min(1, (e.beta - 45) / 35));
+  nebulaUniforms.uPointer.value.lerp(new THREE.Vector2(gx * 0.65, -gy * 0.65), 0.08);
+});
+
+/* ==========================================================================
+   RESIZE & MAIN 60FPS ANIMATION LOOP
+   ========================================================================== */
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  nebulaUniforms.uResolution.value.set(w * DPR, h * DPR);
+  const baseZ = [4.9, 4.55, 4.85, 4.7, 4.95][currentAct] || 4.9;
+  targetCamPos.z = getPortraitFitZ(baseZ);
+});
+
+const clock = new THREE.Clock();
+const currentLook = new THREE.Vector3(0, -0.1, 0);
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.getElapsedTime();
+
+  // Shader clocks
+  nebulaUniforms.uTime.value = t;
+  sealUniforms.uTime.value = t;
+  ringUniforms.uTime.value = t;
+  morphUniforms.uTime.value = t;
+  fwUniforms.uTime.value = t;
+
+  // Smooth nebula color transitions
+  nebulaUniforms.uColorA.value.lerp(targetColA, dt * 2.2);
+  nebulaUniforms.uColorB.value.lerp(targetColB, dt * 2.2);
+  nebulaUniforms.uColorC.value.lerp(targetColC, dt * 2.2);
+
+  // Smooth particle morph stage
+  currentStage += (targetStage - currentStage) * Math.min(1, dt * 2.4);
+  morphUniforms.uStage.value = currentStage;
+
+  // Smooth camera & drag rotations
+  camera.position.lerp(targetCamPos, Math.min(1, dt * 3.5));
+  currentLook.lerp(lookTarget, Math.min(1, dt * 3.5));
+  camera.lookAt(currentLook);
+
+  if (!isDragging) {
+    // Auto-spin cake and rings; keep envelope, constellation, and "SABAA ♥" gently face-on
+    if (currentAct === 1 || currentAct === 3) {
+      targetRotY += dt * 0.24;
+    } else {
+      targetRotY *= Math.pow(0.45, dt);
+    }
+    targetRotX *= Math.pow(0.25, dt);
+  }
+  curRotY += (targetRotY - curRotY) * Math.min(1, dt * 8);
+  curRotX += (targetRotX - curRotX) * Math.min(1, dt * 8);
+
+  // Act 0 animation
+  if (envelopeGroup.visible) {
+    envelopeGroup.rotation.y = Math.sin(t * 0.6) * 0.22 + curRotY * 0.45;
+    envelopeGroup.rotation.x = Math.cos(t * 0.5) * 0.07 + curRotX * 0.45;
+    envelopeGroup.position.y = 0.24 + Math.sin(t * 1.4) * 0.06;
+    envHalo.rotation.z = t * 0.35;
+    flapPivot.rotation.x = unsealed ? Math.max(-2.2, flapPivot.rotation.x - dt * 5.0) : 0;
+  }
+
+  // Act 1 animation (cake + candle flames + warm flicker light)
+  if (cakeGroup.visible) {
+    cakeGroup.rotation.y = curRotY;
+    cakeGroup.rotation.x = curRotX * 0.4;
+    let totalLit = 0;
+    candles.forEach((c) => {
+      c.uniforms.uTime.value = t;
+      c.uniforms.uBlow.value += (blowStrength - c.uniforms.uBlow.value) * Math.min(1, dt * 12);
+      c.uniforms.uLit.value += (c.targetLit - c.uniforms.uLit.value) * Math.min(1, dt * 10);
+      totalLit += c.uniforms.uLit.value;
+    });
+    const flicker = 0.9 + 0.1 * Math.sin(t * 18.0);
+    candlePointLight.intensity = (totalLit / candleCount) * 2.2 * flicker;
+  } else {
+    candlePointLight.intensity = 0;
+  }
+
+  // Act 2 animation
+  if (constellationGroup.visible) {
+    constellationGroup.rotation.y = Math.sin(t * 0.55) * 0.16 + curRotY * 0.55;
+    constellationGroup.rotation.x = Math.cos(t * 0.45) * 0.05 + curRotX * 0.35;
+    starNodes.forEach((s, i) => {
+      s.mesh.rotation.y = t * 0.9 + i;
+      s.mesh.position.y = s.basePos.y + Math.sin(t * 1.6 + i * 1.1) * 0.04;
+    });
+  }
+
+  // Act 3 animation
+  if (ringsGroup.visible) {
+    ringsGroup.rotation.y = curRotY * 0.7;
+    ringsGroup.rotation.x = curRotX * 0.45;
+    ringsGroup.position.y = 0.88 + Math.sin(t * 1.5) * 0.04;
+    diamond.rotation.y = t * 1.2;
+  }
+
+  // Morph field rotation
+  morphPoints.rotation.y = currentAct === 4 ? Math.sin(t * 0.4) * 0.28 + curRotY * 0.25 : curRotY * 0.2;
+
+  renderer.render(scene, camera);
+}
+
+// Dismiss boot overlay once first frame is ready
+goToAct(0);
+animate();
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    document.getElementById('boot-overlay').classList.add('hidden');
+  }, 280);
+});
+</script>
+</body>
+</html>
