@@ -775,25 +775,26 @@ html, body {
       <div class="letter-sheet interactive">
         <div class="letter-salutation">My dearest Sabaa,</div>
         <p class="letter-p">
-          Happy Birthday to the woman who turned an ordinary moment into the beginning of my forever. Every day since we found each other has been warmer, brighter, and fuller simply because you are in it.
+          Happy Birthday to the woman who stole my heart gently and made it her forever home. Every morning feels softer, every laugh echoes longer, and every dream I have for the future begins and ends with your hand in mine.
         </p>
         <p class="letter-p">
-          Today I celebrate your laugh, your gentle heart, your brilliance, and the quiet magic of knowing that the best birthdays of our lives are still ahead of us — side by side, hand in hand, as husband and wife.
+          Today I celebrate your warmth, your radiant smile, and the quiet magic of knowing that soon I won’t just call you my fiancée — I’ll call you my wife, through every season and every birthday to come.
         </p>
         <div class="scratch-box">
           <div class="scratch-secret">
-            “Next birthday, I won’t just call you my to-be-wife — I’ll wake up beside my wife. I love you endlessly, Sabaa.” 💍 — Vishu
+            “Next birthday, I’ll wake up beside my wife and whisper happy birthday into your hair. I love you beyond words, Sabaa.” 💍 — Forever yours, Vishu
           </div>
           <canvas id="scratch-canvas"></canvas>
         </div>
         <div class="scratch-hint-row">
-          <span id="scratch-status">✨ Rub the gold heart foil to reveal secret note</span>
+          <span id="scratch-status">✨ Rub the gold foil to reveal Vishu’s secret note</span>
           <button class="mini-link" id="reveal-scratch-btn" type="button">Tap to reveal</button>
         </div>
       </div>
 
       <div class="btn-row interactive">
         <button class="btn btn-glass btn-sm" id="back-to-2" type="button">← Stars</button>
+        <button class="btn btn-glass btn-sm" id="heartbeat-btn" type="button">💓 Heartbeat</button>
         <button class="btn btn-gold" id="to-act-4" type="button">Light Up the Sky 🎆 →</button>
       </div>
     </div>
@@ -926,6 +927,17 @@ class SoundEngine {
     const notes = [880, 1046.5, 1174.66, 1318.5];
     const f = notes[Math.floor(Math.random() * notes.length)];
     this.playChime(f, 0.35);
+  }
+
+  playHeartbeat() {
+    this.init();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    if (!this.enabled) return;
+    // Gentle lub-dub pulse
+    this.playTone(68, 0.16, 'sine', 0.35, 0.0);
+    this.playTone(58, 0.22, 'sine', 0.28, 0.18);
+    this.playTone(523.25, 0.45, 'sine', 0.09, 0.18);
   }
 }
 
@@ -1175,13 +1187,20 @@ void main() {
 
   vec3 pos = getStagePos(uStage);
 
-  // Subtle living orbital drift + transition swirl burst (calm on Act 4 so text stays sharp)
-  float textCalm = 1.0 - smoothstep(2.2, 3.0, uStage) * 0.78;
+  // Subtle living orbital drift + transition swirl burst (calm on Act 4 so text & heart stay crisp)
+  float textCalm = 1.0 - smoothstep(2.2, 3.0, uStage) * 0.80;
   float drift = 0.042 * textCalm + transitionSwirl * 0.55;
   float t = uTime * (0.55 + aSeed.x * 0.5) + aSeed.y * 6.2831;
   pos.x += sin(t + pos.y * 0.8) * drift;
   pos.y += cos(t * 0.85 + pos.z * 0.8) * drift;
   pos.z += sin(t * 0.7 + pos.x * 0.8) * drift;
+
+  // Gentle rhythmic heartbeat on the starry heart below Sabaa in Act 4
+  float heartMask = smoothstep(2.4, 3.0, uStage) * step(pos.y, 0.02);
+  float beat = pow(max(0.0, sin(uTime * 2.5)), 4.0) * 0.055;
+  vec3 heartCenter = vec3(0.0, -0.58, 0.0);
+  pos = mix(pos, heartCenter + (pos - heartCenter) * (1.0 + beat), heartMask);
+
   pos *= uSpread;
 
   vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
@@ -1275,6 +1294,62 @@ void main() {
   if (d > 0.5) discard;
   float core = exp(-d * d * 20.0);
   gl_FragColor = vec4(vColor * 1.35, core * vAlpha);
+}
+`;
+
+// 6. Drifting Romantic Rose Petals & Candle Embers Shader
+const PETAL_VERT = /* glsl */`
+attribute vec3 aSeed;
+uniform float uTime;
+uniform float uPixelRatio;
+
+varying float vAngle;
+varying float vTone;
+varying float vAlpha;
+
+void main() {
+  vec3 pos = position;
+  float speed = 0.16 + aSeed.x * 0.14;
+  // Continuous wrap fall from y = +3.2 to -3.2
+  pos.y = mod(pos.y - uTime * speed + 3.2, 6.4) - 3.2;
+  pos.x += sin(uTime * (0.55 + aSeed.y * 0.45) + aSeed.z * 6.2831) * 0.35;
+  pos.z += cos(uTime * 0.45 + aSeed.x * 6.2831) * 0.25;
+
+  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+  gl_Position = projectionMatrix * mvPos;
+
+  vAngle = uTime * (0.9 + aSeed.y * 1.4) + aSeed.z * 6.2831;
+  vTone = aSeed.x;
+  vAlpha = smoothstep(-3.1, -2.1, pos.y) * smoothstep(3.1, 2.1, pos.y) * 0.72;
+  gl_PointSize = clamp((22.0 + aSeed.z * 16.0) * uPixelRatio / max(-mvPos.z, 1.0), 4.0, 26.0);
+}
+`;
+
+const PETAL_FRAG = /* glsl */`
+precision highp float;
+varying float vAngle;
+varying float vTone;
+varying float vAlpha;
+
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float c = cos(vAngle);
+  float s = sin(vAngle);
+  vec2 p = vec2(c * uv.x - s * uv.y, s * uv.x + c * uv.y);
+
+  // Soft curved rose petal SDF
+  float shape = (p.x * p.x) * 1.35 + (p.y * p.y) * 0.75 - abs(p.x) * p.y * 0.42;
+  float edge = smoothstep(0.14, 0.045, shape);
+  if (edge <= 0.01) discard;
+
+  vec3 crimson = vec3(0.92, 0.18, 0.42);
+  vec3 blush = vec3(1.0, 0.62, 0.76);
+  vec3 gold = vec3(1.0, 0.84, 0.56);
+  vec3 col = mix(crimson, blush, smoothstep(0.0, 0.75, vTone));
+  col = mix(col, gold, smoothstep(0.75, 1.0, vTone));
+  col *= 0.85 + 0.3 * (0.5 - p.y);
+
+  gl_FragColor = vec4(col, edge * vAlpha);
 }
 `;
 
@@ -1385,7 +1460,7 @@ function sampleTextPoints3D(text, count) {
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = 4;
-  ctx.font = '800 156px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  ctx.font = '800 154px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, c.width / 2, c.height / 2);
@@ -1398,8 +1473,8 @@ function sampleTextPoints3D(text, count) {
       const idx = (y * c.width + x) * 4;
       if (img[idx] > 128) {
         pts.push(
-          ((x / c.width) - 0.5) * 2.55,
-          ((0.5 - y / c.height)) * 1.02 + 0.25,
+          ((x / c.width) - 0.5) * 2.45,
+          ((0.5 - y / c.height)) * 0.96 + 0.52,
           (Math.random() - 0.5) * 0.05
         );
       }
@@ -1407,19 +1482,36 @@ function sampleTextPoints3D(text, count) {
   }
   const out = new Float32Array(count * 3);
   const total = Math.max(1, pts.length / 3);
+  const textLimit = Math.floor(count * 0.58);
+  const heartLimit = Math.floor(count * 0.90);
+
   for (let i = 0; i < count; i++) {
-    if (i < count * 0.90 && pts.length > 0) {
-      const p = Math.floor((i / (count * 0.90)) * total) % total;
+    if (i < textLimit && pts.length > 0) {
+      // Crisp "Sabaa" lettering in upper-center
+      const p = Math.floor((i / textLimit) * total) % total;
       const p3 = p * 3;
       out[i * 3] = pts[p3] + (Math.random() - 0.5) * 0.008;
       out[i * 3 + 1] = pts[p3 + 1] + (Math.random() - 0.5) * 0.008;
       out[i * 3 + 2] = pts[p3 + 2];
+    } else if (i < heartLimit) {
+      // Starry heart directly below Sabaa (y = -0.58)
+      const hIdx = i - textLimit;
+      const hCount = Math.max(1, heartLimit - textLimit);
+      const t = (hIdx / hCount) * Math.PI * 2 * 7.0 + Math.random() * 0.08;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      // 72% sharp perimeter stars, 28% inner starry nebula fill
+      const rFill = (hIdx % 10 < 7) ? (0.94 + Math.random() * 0.08) : Math.sqrt(Math.random()) * 0.88;
+      const s = 0.035 * rFill;
+      out[i * 3] = hx * s;
+      out[i * 3 + 1] = hy * s - 0.58;
+      out[i * 3 + 2] = (Math.random() - 0.5) * 0.08;
     } else {
-      // Wide outer stardust frame so the letters stay uncluttered
+      // Wide outer stardust frame so text & heart stay uncluttered
       const ang = Math.random() * Math.PI * 2;
-      const rad = 2.0 + Math.random() * 1.8;
+      const rad = 2.05 + Math.random() * 1.75;
       out[i * 3] = Math.cos(ang) * rad;
-      out[i * 3 + 1] = Math.sin(ang) * rad * 0.65 + 0.25;
+      out[i * 3 + 1] = Math.sin(ang) * rad * 0.72 + 0.05;
       out[i * 3 + 2] = (Math.random() - 0.5) * 1.4 - 0.5;
     }
   }
@@ -1820,6 +1912,40 @@ const morphPoints = new THREE.Points(
 scene.add(morphPoints);
 
 /* ==========================================================================
+   DRIFTING 3D ROSE PETALS LAYER
+   ========================================================================== */
+const PETAL_COUNT = 100;
+const petalPositions = new Float32Array(PETAL_COUNT * 3);
+const petalSeeds = new Float32Array(PETAL_COUNT * 3);
+for (let i = 0; i < PETAL_COUNT; i++) {
+  petalPositions[i * 3]     = (Math.random() - 0.5) * 5.8;
+  petalPositions[i * 3 + 1] = (Math.random() - 0.5) * 6.4;
+  petalPositions[i * 3 + 2] = (Math.random() - 0.5) * 3.4 - 0.6;
+  petalSeeds[i * 3]         = Math.random();
+  petalSeeds[i * 3 + 1]     = Math.random();
+  petalSeeds[i * 3 + 2]     = Math.random();
+}
+const petalGeo = new THREE.BufferGeometry();
+petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPositions, 3));
+petalGeo.setAttribute('aSeed', new THREE.BufferAttribute(petalSeeds, 3));
+const petalUniforms = {
+  uTime: { value: 0 },
+  uPixelRatio: { value: DPR }
+};
+const petalPoints = new THREE.Points(
+  petalGeo,
+  new THREE.ShaderMaterial({
+    vertexShader: PETAL_VERT,
+    fragmentShader: PETAL_FRAG,
+    uniforms: petalUniforms,
+    transparent: true,
+    depthWrite: false
+  })
+);
+petalPoints.frustumCulled = false;
+scene.add(petalPoints);
+
+/* ==========================================================================
    GPU FIREWORKS POOL (RING BUFFER, ZERO PER-FRAME CPU PHYSICS)
    ========================================================================== */
 const FW_POOL = 2400;
@@ -1928,11 +2054,11 @@ let blowStrength = 0;
 let wishMade = false;
 
 const THEMES = [
-  { a: '#0c0514', b: '#2a0d26', c: '#b83b6b' }, // Act 0: Velvet Rose Night
-  { a: '#120714', b: '#3b1526', c: '#e07a3b' }, // Act 1: Candlelit Warmth
-  { a: '#060a1d', b: '#18133d', c: '#d94c8a' }, // Act 2: Celestial Indigo
-  { a: '#140817', b: '#33122c', c: '#d4944e' }, // Act 3: Champagne Rose-Gold
-  { a: '#050412', b: '#1c0c2b', c: '#ff4f8b' }  // Act 4: Firework Euphoria
+  { a: '#120512', b: '#360d26', c: '#cf4275' }, // Act 0: Wine Velvet Rose
+  { a: '#150712', b: '#401424', c: '#e57b47' }, // Act 1: Candlelit Amber
+  { a: '#11061c', b: '#2b1038', c: '#e04f8a' }, // Act 2: Twilight Rose Plum
+  { a: '#170714', b: '#3c1229', c: '#e09a56' }, // Act 3: Champagne Rose-Gold
+  { a: '#100414', b: '#2e0b29', c: '#ff4f8b' }  // Act 4: Crimson Starlight
 ];
 
 const targetColA = new THREE.Color(THEMES[0].a);
@@ -2225,48 +2351,48 @@ const MEMORIES = [
   {
     emoji: '🌅',
     title: 'Your Smile, My Sunrise',
-    body: 'Before you, mornings were just alarms and routines. With you, even the sleepiest hour feels like golden sunlight streaming into a room.'
+    body: 'Before you, mornings were just routines. With you, even the sleepiest hour feels like warm sunlight kissing my face — and all I want is to wake up to that smile for the rest of my life.'
   },
   {
     emoji: '💫',
     title: 'The Day Our Worlds Aligned',
-    body: 'The moment the universe introduced me to my forever. Every second since has been my favorite chapter, and I would choose you in every lifetime.'
+    body: 'Out of all the noise in the world, my heart recognized yours effortlessly. Loving you is the easiest, truest thing I have ever done.'
   },
   {
     emoji: '💍',
     title: 'My To-Be-Wife',
-    body: 'Knowing that I get to marry you — that I get to build a home, a kitchen, a quiet Sunday morning, and a whole lifetime with you — humbles me every day.'
+    body: 'Every time I picture tomorrow — slow Sunday mornings, shared coffee, whispered secrets in the dark — it only feels complete because I get to call you my wife.'
   },
   {
     emoji: '🏡',
     title: 'Home Is You, Sabaa',
-    body: 'Not an address, not a city — wherever you rest your head and laugh at my terrible jokes, that is where my heart lives.'
+    body: 'Not an address, not four walls — wherever your hand slips into mine and your head rests against my chest, that is where my soul finally exhales.'
   },
   {
     emoji: '✨',
-    title: 'Your Grace & Strength',
-    body: 'I admire how deeply you care, how fiercely you love, and how effortlessly you make everyone around you feel seen.'
+    title: 'Your Softness & Grace',
+    body: 'I fall for you all over again in the quiet details: the way your eyes light up when you’re happy, how deeply you care, and the warmth you bring into every room.'
   },
   {
     emoji: '🌙',
     title: 'Even the Quiet Nights',
-    body: 'Whether we are together or counting miles apart, one thought of you turns distance into patience and longing into gratitude.'
+    body: 'No matter how busy a day gets or how many miles sit between us for a moment, one thought of you brings my heart straight back to you.'
   },
   {
     emoji: '🎂',
-    title: 'Happy Birthday, My Love',
-    body: 'Today is all about celebrating the miracle of you being born — and thanking the stars that your path crossed mine forever.'
+    title: 'Happy Birthday, My Heart',
+    body: 'Thank you for being born, for being wonderfully you, and for trusting me with your forever. Every birthday ahead belongs to us.'
   }
 ];
 
 const SKY_WHISPERS = [
-  '“You are my favorite notification 💕”',
-  '“Meeting you changed my life ✨”',
-  '“Future Mrs. ❤️”',
-  '“Prettiest soul I know 🌸”',
-  '“My safest place 🏡”',
-  '“Forever starts with you 💍”',
-  '“Happy Birthday, Sabaa! 🎂”'
+  '“You are my favorite thought 💕”',
+  '“My heart knows only you ✨”',
+  '“My future Mrs. ❤️”',
+  '“Prettiest soul in my universe 🌸”',
+  '“My safest, warmest place 🏡”',
+  '“Forever begins with you 💍”',
+  '“I love you endlessly, Sabaa 🎂”'
 ];
 
 let memIdx = 0;
@@ -2391,6 +2517,15 @@ function finishScratch() {
   sound.playUnsealChord();
   spawnFirework(0, 0.85, 0, true);
 }
+
+let ringBeatBoost = 0;
+document.getElementById('heartbeat-btn').addEventListener('click', () => {
+  ringBeatBoost = 1.0;
+  sound.playHeartbeat();
+  if (navigator.vibrate) navigator.vibrate([70, 90, 110]);
+  spawnFirework(0, 0.9, 0.1, true);
+  showToast('💓 Beating only for you, Sabaa', window.innerWidth / 2, window.innerHeight * 0.28);
+});
 
 document.getElementById('reveal-scratch-btn').addEventListener('click', finishScratch);
 document.getElementById('back-to-2').addEventListener('click', () => goToAct(2));
@@ -2552,6 +2687,7 @@ function animate() {
   ringUniforms.uTime.value = t;
   morphUniforms.uTime.value = t;
   fwUniforms.uTime.value = t;
+  petalUniforms.uTime.value = t;
 
   // Smooth nebula color transitions
   nebulaUniforms.uColorA.value.lerp(targetColA, dt * 2.2);
@@ -2617,6 +2753,10 @@ function animate() {
 
   // Act 3 animation
   if (ringsGroup.visible) {
+    ringBeatBoost = Math.max(0, ringBeatBoost - dt * 1.4);
+    const ringScale = 1.0 + Math.sin(ringBeatBoost * Math.PI) * 0.14;
+    ringsGroup.scale.setScalar(ringScale);
+    ringUniforms.uCharge.value = ringBeatBoost * 0.7;
     ringsGroup.rotation.y = curRotY * 0.7;
     ringsGroup.rotation.x = curRotX * 0.45;
     ringsGroup.position.y = 0.88 + Math.sin(t * 1.5) * 0.04;
