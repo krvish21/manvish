@@ -1,0 +1,24 @@
+{
+  "name": "manvish-whatsapp-scheduler",
+  "version": "1.0.0",
+  "description": "Automatic romantic webpage designer & WhatsApp sender for Sabaa & Vishu",
+  "main": "scheduler.js",
+  "scripts": {
+    "start": "node scheduler.js",
+    "send-now": "node scheduler.js --now",
+    "send-to": "node scheduler.js --now --to",
+    "test-send": "node scheduler.js --now --test",
+    "test-letter": "node test-generator.js",
+    "login": "node login.js",
+    "deploy": "bash deploy.sh"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@whiskeysockets/baileys": "^6.7.12",
+    "dotenv": "^16.4.7",
+    "node-cache": "^5.1.2",
+    "node-cron": "^3.0.3",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
